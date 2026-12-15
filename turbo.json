@@ -8,11 +8,11 @@
         "!android/build",
         "src/*.ts",
         "src/*.tsx",
-        "example/package.json",
-        "example/android",
-        "!example/android/.gradle",
-        "!example/android/build",
-        "!example/android/app/build"
+        "example/react-native/package.json",
+        "example/react-native/android",
+        "!example/react-native/android/.gradle",
+        "!example/react-native/android/build",
+        "!example/react-native/android/app/build"
       ],
       "outputs": []
     },
@@ -23,10 +23,10 @@
         "ios",
         "src/*.ts",
         "src/*.tsx",
-        "example/package.json",
-        "example/ios",
-        "!example/ios/build",
-        "!example/ios/Pods"
+        "example/react-native/package.json",
+        "example/react-native/ios",
+        "!example/react-native/ios/build",
+        "!example/react-native/ios/Pods"
       ],
       "outputs": []
     }

@@ -1,14 +1,14 @@
 import type { CallbackError } from '../../../types/ZSIQWrapperTypes';
 
 export interface ZSIQHelpCenterTypes {
-  /** Namespace for the SalesIQ Help Center — presenting the AI assistant, knowledge base, or live-agent chat. */
+  /** Provides the APIs for the SalesIQ Help Center, which opens the AI assistant, the Knowledge Base, or a live chat with an operator. */
   HelpCenter: {
     /**
-     * Opens the Help Center interface — powered by an AI assistant, knowledge base, or live agent chat,
-     * depending on your configuration.
+     * Opens the Help Center. Based on your configuration, an AI assistant, the Knowledge Base,
+     * or a live chat with an operator answers the visitor.
      *
-     * @param question - A question to start the conversation (optional).
-     * @returns A promise that resolves with `true` when the Help Center is presented, and rejects with a {@link CallbackError} on failure.
+     * @param question - A question that starts the conversation. This is optional.
+     * @returns A promise that resolves with `true` when the Help Center opens. If it fails, the promise rejects with a {@link CallbackError}.
      *
      * @example
      * ```ts

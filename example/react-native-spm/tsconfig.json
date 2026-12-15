@@ -1,0 +1,23 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "types": ["react-native", "jest"]
+  },
+  "include": [
+    "App.tsx",
+    "index.js",
+    "components/**/*",
+    "constants/**/*",
+    "navigation/**/*",
+    "screens/**/*",
+    "scripts/**/*",
+    "state/**/*",
+    "theme/**/*",
+    "types/**/*"
+  ],
+  "exclude": ["node_modules"]
+}

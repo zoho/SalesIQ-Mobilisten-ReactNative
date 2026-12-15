@@ -2,8 +2,7 @@ import RNZohoSalesIQ from '../../commons/utils';
 import type { ZSIQTrackingTypes } from './types/Tracking';
 
 /**
- * `Tracking` namespace — visitor footpath. Mirrors native `ZohoSalesIQ.Tracking`.
- * (`enable` / `disable` require a native-bridge addition and are tracked separately.)
+ * Provides the `Tracking` APIs, which track the path of the visitor. They work like the native `ZohoSalesIQ.Tracking` API.
  */
 export const ZSIQTracking = {
   Tracking: {

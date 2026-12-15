@@ -38,8 +38,8 @@ class RNZohoSalesIQMobilisten(private val reactContext: ReactApplicationContext)
     }
 
     @ReactMethod
-    override fun getChatsList(promise: Promise) {
-        RNZohoSalesIQ.sharedInstance?.getChatsList(promise)
+    override fun getChatsList(status: String?, promise: Promise) {
+        RNZohoSalesIQ.sharedInstance?.getChatsList(status, promise)
     }
 
     @ReactMethod
@@ -495,6 +495,26 @@ class RNZohoSalesIQMobilisten(private val reactContext: ReactApplicationContext)
     }
 
     @ReactMethod
+    override fun setTriggerDataProvider(config: ReadableMap) {
+        RNZohoSalesIQ.sharedInstance?.setTriggerDataProvider(config)
+    }
+
+    @ReactMethod
+    override fun setTimeoutDuration(type: String, millis: Double) {
+        RNZohoSalesIQ.sharedInstance?.setTimeoutDuration(type, millis)
+    }
+
+    @ReactMethod
+    override fun handlePushNotificationAction(
+        actionIdentifier: String?,
+        userInfo: ReadableMap,
+        responseText: String?,
+        promise: Promise,
+    ) {
+        RNZohoSalesIQ.sharedInstance?.handlePushNotificationAction(promise)
+    }
+
+    @ReactMethod
     override fun registerLocalizationFile(fileName: String?) {
         // This method is only for iOS
     }
@@ -538,11 +558,6 @@ class RNZohoSalesIQMobilisten(private val reactContext: ReactApplicationContext)
     @ReactMethod
     override fun setUriScheme(scheme: ReadableMap) {
         RNZohoSalesIQ.sharedInstance?.setUriScheme(scheme)
-    }
-
-    @ReactMethod
-    override fun allowChatInOfflineMode(allow: Boolean) {
-        RNZohoSalesIQ.sharedInstance?.allowChatInOfflineMode(allow)
     }
 
     @ReactMethod

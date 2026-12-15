@@ -3,6 +3,7 @@ import type { ZSIQListenerEventsType } from './../../../types/Listener';
 import type { ZSIQWrapperTypes } from './../../../types/ZSIQWrapperTypes';
 import type { CallbackError } from '../../../types/ZSIQWrapperTypes';
 import type { SalesIQChat } from './SalesIQChat';
+import type { SalesIQConversation } from '@react-native-zohosalesiq/mobilisten-core';
 import type {
   ChatNotificationPayloadType,
   EndChatDetailsNotificationPayload,
@@ -20,71 +21,71 @@ type OpenChatPayload =
   | ZSIQNotificationPayloadResult;
 
 /**
- * Enumerates the individual chat-window UI components (rating, feedback, file share, operator image,
- * media capture, end/reopen controls, etc.) whose visibility can be toggled via
- * {@link ChatTypes.Chat.setVisibility ZohoSalesIQ.Chat.setVisibility()}.
+ * Lists the parts of the chat window that you can show or hide with
+ * {@link ChatTypes.Chat.setVisibility ZohoSalesIQ.Chat.setVisibility()}. They include the rating, feedback,
+ * file sharing, operator image, media capture, and the controls that end or reopen a chat.
  */
 export enum ZSIQChatComponent {
-  /** The operator's profile image shown alongside their messages in the chat window. */
+  /** The profile image of the operator, which appears beside their messages in the chat window. */
   OPERATOR_IMAGE = 'OPERATOR_IMAGE',
   /** The rating prompt that lets the visitor rate the chat. */
   RATING = 'RATING',
   /** The feedback card that lets the visitor leave feedback after a chat. */
   FEEDBACK = 'FEEDBACK',
-  /** The screenshot-capture option in the attachment menu. */
+  /** The option to take a screenshot in the attachment menu. */
   SCREENSHOT = 'SCREENSHOT',
-  /** The pre-chat form shown to collect visitor details before the chat starts. */
+  /** The pre-chat form, which collects the details of the visitor before the chat starts. */
   PRE_CHAT_FORM = 'PRE_CHAT_FORM',
-  /** The visitor-name field within the pre-chat form. */
+  /** The visitor name field in the pre-chat form. */
   VISITOR_NAME = 'VISITOR_NAME',
   /** The option to email the chat transcript to the visitor. */
   EMAIL_TRANSCRIPT = 'EMAIL_TRANSCRIPT',
-  /** The file-sharing option in the attachment menu. */
+  /** The option to share files in the attachment menu. */
   FILE_SHARE = 'FILE_SHARE',
   /**
-   * The combined media-capture option (camera capture + media library) in the attachment menu.
-   * @deprecated Use TAKE_PHOTO, RECORD_VIDEO, or MEDIA_LIBRARY instead
+   * The combined media capture option in the attachment menu, which includes the camera and the media library.
+   * @deprecated Use TAKE_PHOTO, RECORD_VIDEO, or MEDIA_LIBRARY instead.
    */
   MEDIA_CAPTURE = 'MEDIA_CAPTURE',
-  /** The take-photo (camera) option in the attachment menu. */
+  /** The option to take a photo with the camera in the attachment menu. */
   TAKE_PHOTO = 'TAKE_PHOTO',
-  /** The record-video option in the attachment menu. */
+  /** The option to record a video in the attachment menu. */
   RECORD_VIDEO = 'RECORD_VIDEO',
-  /** The photo/video library (gallery) option in the attachment menu. */
+  /** The option to pick from the photo and video library in the attachment menu. */
   MEDIA_LIBRARY = 'MEDIA_LIBRARY',
   /** The control that lets the visitor end the chat. */
   END = 'END',
-  /** The end-chat control while the chat is waiting in the queue. */
+  /** The control that ends the chat while it waits in the queue. */
   END_WHEN_IN_QUEUE = 'END_WHEN_IN_QUEUE',
-  /** The end-chat control while a bot is handling the chat. */
+  /** The control that ends the chat while a bot handles it. */
   END_WHEN_BOT_CONNECTED = 'END_WHEN_BOT_CONNECTED',
-  /** The end-chat control while an operator is attending the chat. */
+  /** The control that ends the chat while an operator attends it. */
   END_WHEN_OPERATOR_CONNECTED = 'END_WHEN_OPERATOR_CONNECTED',
   /** The control that lets the visitor reopen a closed chat. */
   REOPEN = 'REOPEN',
-  /** The audio/voice call option in the chat window. */
+  /** The voice call option in the chat window. */
   CALL = 'CALL',
-  /** The file-sharing option while a bot is handling the chat. */
+  /** The option to share files while a bot handles the chat. */
   FILE_SHARING_WHEN_BOT_CONNECTED = 'FILE_SHARING_WHEN_BOT_CONNECTED',
-  /** The voice-note recording option while a bot is handling the chat. */
+  /** The option to record a voice note while a bot handles the chat. */
   VOICE_NOTE_WHEN_BOT_CONNECTED = 'VOICE_NOTE_WHEN_BOT_CONNECTED',
 }
 
 export interface ChatTypes {
   /**
-   * Namespace for controlling the SalesIQ chat experience — starting conversations, toggling
-   * chat-window components, customizing titles and messages, handling URL clicks, and subscribing
-   * to chat lifecycle events.
+   * Provides the APIs that control chat in the SDK. With them, you can start conversations, show or hide
+   * parts of the chat window, and change titles and messages. You can also handle taps on URLs and
+   * listen to chat events.
    */
   Chat: {
     /**
-     * This API lets you toggle the function of various chat components.
+     * Shows or hides a part of the chat window.
      *
-     * Note: The settings for the components are taken into consideration
-     *       only if their function is enabled in portal settings.
+     * Note: These settings apply only when the feature is turned on
+     *       in your portal settings.
      *
-     * @param chatComponent - Type of the chat component (see {@link ZSIQChatComponent}).
-     * @param visibility - The visibility will be applied to the chat component.
+     * @param chatComponent - The part of the chat window. For the parts, see {@link ZSIQChatComponent}.
+     * @param visibility - `true` to show the part, or `false` to hide it.
      */
     setVisibility: (
       chatComponent: (typeof ZSIQChatComponent)[keyof typeof ZSIQChatComponent],
@@ -92,36 +93,36 @@ export interface ChatTypes {
     ) => void;
 
     /**
-     * Pre-selects the operator (by email) a chat should be routed to. Mirrors the native
+     * Sets the operator that chats are routed to, by their email address. It matches the native
      * `Chat.setOperatorEmail`.
      *
-     * @param operatorMailID - The operator's email address.
+     * @param operatorMailID - The email address of the operator.
      */
     setOperatorEmail: (operatorMailID: string) => void;
 
     /**
-     * Controls whether the offline message form is shown when the brand is offline. Mirrors the
+     * Shows or hides the offline message form when the brand is offline. It matches the
      * native `Chat.showOfflineMessage`.
      *
-     * @param visibility - `true` to show the offline message form, `false` to hide it.
+     * @param visibility - `true` to show the offline message form, or `false` to hide it.
      */
     showOfflineMessage: (visibility: boolean) => void;
 
     /**
-     * Ends a specific chat by its id. Mirrors the native `Chat.endChat`.
+     * Ends the chat with the given ID. It matches the native `Chat.endChat`.
      *
-     * @param chatID - The id of the chat to end.
-     * @returns A promise that resolves once the chat has been ended.
+     * @param chatID - The ID of the chat to end.
+     * @returns A promise that resolves when the chat ends.
      */
     end: (chatID: string) => Promise<void>;
 
     /**
-     * Fetches the image of the operator who attended a chat. Mirrors the native
+     * Returns the image of the operator who attended a chat. It matches the native
      * `Chat.fetchAttenderImage`.
      *
-     * @param attenderId - The attender/operator id.
-     * @param fetchDefaultImage - `true` to fetch the default placeholder image when the operator has no custom image.
-     * @returns A promise that resolves with the operator's image data and rejects with a {@link CallbackError} on failure.
+     * @param attenderId - The ID of the operator.
+     * @param fetchDefaultImage - `true` to return the default placeholder image when the operator has no custom image.
+     * @returns A promise that resolves with the image data of the operator. If the request fails, it rejects with a {@link CallbackError}.
      */
     fetchAttenderImage: (
       attenderId: string,
@@ -129,14 +130,14 @@ export interface ChatTypes {
     ) => Promise<string>;
 
     /**
-     * This API is used to handle URL-related actions inside Mobilisten.
+     * Controls what happens when the visitor taps a URL in the SDK.
      *
-     * By default, clicking on a URL will redirect to the specific URL. But if you want further control over the URL, like sending a notification after the visitor clicks on the URL or performing any custom actions, you can use this API.
+     * By default, the SDK opens the URL. Use this API when you want more control, for example to send a notification or run your own action after the tap.
      *
-     * To handle the URL behavior, the value inside the shouldOpenUrl() API must be false. i.e., ```ZohoSalesIQ.Chat.shouldOpenUrl(false)```, then the default action will not be executed. Now you can use the API {@link ZSIQWrapperTypes.sendEvent ZohoSalesIQ.sendEvent} to open the URL.
+     * To handle URLs yourself, call `ZohoSalesIQ.Chat.shouldOpenUrl(false)`. The SDK then does not run the default action. You can open the URL later with {@link ZSIQWrapperTypes.sendEvent ZohoSalesIQ.sendEvent}.
      *
-     * Note:  Only when `shouldOpenUrl` is *false*, the action block in {@link ZSIQListenerEventsType.EVENT_HANDLE_URL ZohoSalesIQ.EVENT_HANDLE_URL} event listener will be executed on clicking the URL.
-     * @param open - `true` to let the SDK open clicked URLs directly, `false` to handle URL clicks yourself via the event listener.
+     * Note: The {@link ZSIQListenerEventsType.EVENT_HANDLE_URL ZohoSalesIQ.EVENT_HANDLE_URL} event listener runs when the visitor taps a URL, but only when `shouldOpenUrl` is `false`.
+     * @param open - `true` to let the SDK open URLs when the visitor taps them, or `false` to handle the taps yourself in the event listener.
      * @returns
      *
      * @see {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-should-open-URL.html}
@@ -144,34 +145,34 @@ export interface ChatTypes {
     shouldOpenUrl: (open: boolean) => void;
 
     /**
-     * This API allows managing the duration of the feedback card for 24 hours after the chat ends.
-     * @param enable - boolean
+     * Sets how long the feedback card stays after the chat ends.
+     * @param enable - A boolean that sets how long the feedback card stays, as the following list describes.
      *
      * @see
-     * - *true* - `(Default)` The feedback card will be displayed permanently.
-     * - *false* - The feedback card will displayed for 24 hours until feedback is given.
+     * - *true* - `(Default)` The feedback card stays until the visitor gives feedback.
+     * - *false* - The feedback card stays for 24 hours, or until the visitor gives feedback.
      * @returns
      */
     showFeedbackAfterSkip: (enable: boolean) => void;
 
     /**
-     * Sets how long the feedback card remains available after a chat ends.
-     * @param durationInSec - The duration, in seconds, for which the feedback card is shown.
+     * Sets how long the feedback card stays available after a chat ends.
+     * @param durationInSec - How long the feedback card stays available after the chat ends. The native Android and iOS SDKs read this value in minutes.
      * @returns
      */
     showFeedback: (durationInSec: number) => void;
 
     /**
-     * This API is used to control the visibility of the estimated wait time in the chat window when connecting to an operator.  Setting it to true hides the chat queue time while setting it to false displays it.
-     * @param value - `true` to hide the estimated queue/wait time, `false` to display it.
+     * Shows or hides the estimated waiting time in the chat window while the visitor waits for an operator. Pass true to hide the queue time, or false to show it.
+     * @param value - `true` to hide the estimated waiting time, or `false` to show it.
      * @returns
      */
     hideQueueTime: (value: boolean) => void;
 
     /**
-     * This API is used to open the SDK UI based on the data provided in the notification payload.
+     * Opens the SDK UI that matches the data in a notification payload.
      *
-     * @param map - The data payload obtained from the {@link ZSIQNotificationTypes.Notification getPayload} API containing information required to identify and open SDK UI.
+     * @param map - The data from the {@link ZSIQNotificationTypes.Notification getPayload} API. It has the information that the SDK needs to find and open the right UI.
      * @returns
      *
      * @see {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-chat-open.html}
@@ -181,10 +182,10 @@ export interface ChatTypes {
     /**
      * Starts a new chat.
      *
-     * @param question - The initial question or message to start the chat with.
-     * @param customChatId - A unique identifier for the chat session.
-     * @param departmentName - The department to which the chat should be routed.
-     * @param callback - Invoked with an error (if any) and the started chat, or `null`.
+     * @param question - The first question or message of the chat.
+     * @param customChatId - A unique ID for the chat session.
+     * @param departmentName - The department that the chat is routed to.
+     * @param callback - Called with an error, if any, and the new chat, or `null`.
      */
     start: (
       question: string,
@@ -194,11 +195,11 @@ export interface ChatTypes {
     ) => void;
 
     /**
-     * Starts a new chat via the configured trigger.
+     * Starts a new chat through the trigger that you set up.
      *
-     * @param customChatId - A unique identifier for the chat session.
-     * @param departmentName - The department to which the chat should be routed.
-     * @param callback - Invoked with an error (if any) and the started chat, or `null`.
+     * @param customChatId - A unique ID for the chat session.
+     * @param departmentName - The department that the chat is routed to.
+     * @param callback - Called with an error, if any, and the new chat, or `null`.
      */
     startWithTrigger: (
       customChatId: string | null,
@@ -207,18 +208,10 @@ export interface ChatTypes {
     ) => void;
 
     /**
-     * Allows or disallows starting a chat when all operators are offline.
+     * Sets a custom offline message, which appears in the chat window when no operator is available.
      *
-     * Note: Android only — the iOS native SDK does not expose this API.
-     * @param allow - `true` to allow visitors to start a chat while all operators are offline, `false` to disallow it.
-     */
-    allowChatInOfflineMode: (allow: boolean) => void;
-
-    /**
-     * Sets a custom offline message shown in the chat window when operators are unavailable.
-     *
-     * Note: iOS only — the Android native SDK does not expose this API.
-     * @param message - The custom offline message text.
+     * Note: This works only on iOS. The native Android SDK does not have this API.
+     * @param message - The text of the custom offline message.
      */
     setOfflineMessage: (message: string) => void;
 
@@ -240,16 +233,16 @@ export interface ChatTypes {
     //     ) => void;
 
     /**
-     * Sets the waiting time, in seconds, before the visitor is shown as waiting for an operator.
+     * Sets how long, in seconds, the visitor waits for an operator to pick up the chat.
      * @param seconds - The waiting time, in seconds.
      * @returns
      */
     setWaitingTime: (seconds: number) => void;
 
     /**
-     * This API retrieves chat details for the specified chat ID.
-     * @param chatId - The id of the chat whose details should be retrieved.
-     * @param callback - Invoked with an error (if any) and the requested chat details, or `null`.
+     * Returns the details of the chat with the given ID.
+     * @param chatId - The ID of the chat.
+     * @param callback - Called with an error, if any, and the details of the chat, or `null`.
      * @returns
      */
     get: (
@@ -258,23 +251,30 @@ export interface ChatTypes {
     ) => void;
 
     /**
-     * Retrieves the list of all chats the visitor has had, each with its details.
+     * Returns the chats of the visitor, with the details of each chat. To get only the chats that have a
+     * certain status, pass that status. Leave it out to get every chat.
      *
-     * TODO: Re-implement against the current `SalesIQConversation` model. The legacy
-     * `SalesIQChat` shape is outdated, so this API is temporarily unexposed.
+     * Each chat is a {@link SalesIQConversation} whose `type` is `chat`, so you can read it as a
+     * `SalesIQChatConversation`, the same object that the conversation events and data providers receive.
+     *
+     * @param status - Optional. The status of the chats to return: `ZohoSalesIQ.TYPE_OPEN`, `ZohoSalesIQ.TYPE_WAITING`,
+     * `ZohoSalesIQ.TYPE_CONNECTED`, `ZohoSalesIQ.TYPE_ENDED`, `ZohoSalesIQ.TYPE_CLOSED`, or `ZohoSalesIQ.TYPE_MISSED`.
+     * @returns A `Promise` that resolves with an array of `SalesIQConversation` objects. The array is empty when the
+     * visitor has no chats. If the request fails or the status is not valid, the `Promise` rejects with an `Error`
+     * that has a `code` and a `message`.
      */
-    // getList: () => Promise<SalesIQConversation[]>;
+    getList: (status?: string | null) => Promise<SalesIQConversation[]>;
 
     /**
-     * Sets the title shown at the top of the chat window for online and offline states.
+     * Sets the title at the top of the chat window, with one title for when operators are online and one for when they are offline.
      * @param online - The title to show when operators are online. Pass `null` to keep the default.
      * @param offline - The title to show when operators are offline. Pass `null` to keep the default.
      */
     setTitle: (online: string | null, offline: string | null) => void;
 
     /**
-     * Sets a question to pre-fill in the chat input composer when the visitor opens the chat window.
-     * @param question - The question to pre-fill.
+     * Fills the message box with a question when the visitor opens the chat window.
+     * @param question - The question that fills the message box.
      */
     setQuestion: (question: string) => void;
 
@@ -282,17 +282,18 @@ export interface ChatTypes {
     // getDepartments: (callback: (departments: string[]) => void) => void;
 
     /**
-     * This listener provides an interface for various chat event callbacks to help developers track different chat-related actions like open, close performed by the app user. The {@link ChatTypes ZohoSalesIQ.Chat.addListener} invokes callback methods for various chat actions performed by the visitors.
+     * Adds a listener for chat events, so that you can follow chat actions of the visitor, such as opening or closing a chat.
+     * {@link ChatTypes ZohoSalesIQ.Chat.addListener} calls the callback for each chat action that the visitor takes.
      *
-     * {@link SalesIQChat VisitorChat} object returned in the callback will hold the properties mentioned in the following {@link https://www.zoho.com/salesiq/help/developer-guides/android-Chat-v4-2-0.html link}. The method returns an instance of the Visitor Chat class, which contains information related to the chat.
-     * @param callback - Invoked with the chat event data whenever a chat event is triggered.
+     * The callback receives a {@link SalesIQChat VisitorChat} object, which holds the information about the chat. For its properties, see the {@link https://www.zoho.com/salesiq/help/developer-guides/android-Chat-v4-2-0.html VisitorChat reference}.
+     * @param callback - Called with the chat event data each time a chat event is triggered.
      * @returns
      */
     addListener: (
       callback: (callbackData: ChatListeners) => void
     ) => EmitterSubscription;
 
-    /** The {@link ChatListenerEvent} enum of chat lifecycle events delivered to {@link addListener} via `data.event`. */
+    /** The {@link ChatListenerEvent} enum, which lists the chat events that {@link addListener} receives in `data.event`. */
     Event: typeof ChatListenerEvent;
   };
 }

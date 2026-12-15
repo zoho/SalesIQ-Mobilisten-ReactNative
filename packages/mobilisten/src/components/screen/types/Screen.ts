@@ -1,67 +1,90 @@
 // ─── Enums ───────────────────────────────────────────────────────────────────
 
-/** The session type used for a conversation (chat or call). */
+/** The session type of a conversation, which is a chat or a call. */
 export enum SIQSessionType {
   /** A chat session. */
   CHAT = 'chat',
-  /** A call session. */
+  /** A voice call session. */
   CALL = 'call',
 }
 
-/** The type of conversations to display in the conversation list. */
+/** The type of conversations that the conversation list shows. */
 export enum SIQConversationType {
-  /** Show chat conversations only. */
+  /** Shows only chat conversations. */
   CHAT = 'chat',
-  /** Show call conversations only. */
+  /** Shows only call conversations. */
   CALL = 'call',
-  /** Show both chat and call conversations. */
+  /** Shows both chat and call conversations. */
   ALL = 'all',
-  /** Show no existing conversations. */
+  /** Shows no existing conversations. */
   NONE = 'none',
 }
 
-/** Filter applied to the conversation list. */
+/** The filter of the conversation list. */
 export enum SIQConversationFilter {
-  /** Only ongoing (open) conversations. */
+  /** Shows only ongoing conversations, which are open. */
   ONGOING = 'ongoing',
-  /** Only ended (closed) conversations. */
+  /** Shows only ended conversations, which are closed. */
   ENDED = 'ended',
-  /** All conversations regardless of status. */
+  /** Shows all conversations, whatever their status. */
   ALL = 'all',
 }
 
-/** The behavior to apply when starting a new session. */
+/** The behavior of the SDK when a new session starts. */
 export enum SIQSessionBehaviorType {
-  /** Do not start a new session automatically. */
+  /** Does not start a new session automatically. */
   NONE = 'none',
-  /** Always start a new session. */
+  /** Always starts a new session. */
   ALWAYS_NEW = 'alwaysNew',
-  /** Continue an existing session if available, otherwise start a new one. */
+  /** Continues an existing session if there is one. Otherwise, it starts a new one. */
   CONTINUE_OR_NEW = 'continueOrNew',
 }
 
 // ─── Data Shapes (serializable plain objects) ─────────────────────────────────
 
-/** A serializable conversation-list configuration, built via the {@link SIQConversationList} factory. */
-export type SIQConversationListData = {
-  /** The type of conversations the list displays. */
-  type: SIQConversationType;
-  /** The status filter applied to the list. */
-  filter: SIQConversationFilter;
-};
+/**
+ * A serializable configuration of the conversation list. Build it with the {@link SIQConversationList}
+ * factory. Like the native Android `ConversationList` sealed class, the chat, call, and all lists have
+ * a status filter, and the none list has no filter.
+ */
+export type SIQConversationListData =
+  | {
+      /** The type of conversations that the list shows: chats, calls, or both. */
+      type:
+        | SIQConversationType.CHAT
+        | SIQConversationType.CALL
+        | SIQConversationType.ALL;
+      /** The status filter of the list. */
+      filter: SIQConversationFilter;
+    }
+  | {
+      /** A list that shows no existing conversations. */
+      type: SIQConversationType.NONE;
+    };
 
-/** A serializable session-behavior configuration, built via the {@link SIQSessionBehavior} factory. */
-export type SIQSessionBehaviorData = {
-  /** The session behavior to apply. */
-  type: SIQSessionBehaviorType;
-  /** The session type the behavior applies to, or `null` when not applicable. */
-  sessionType: SIQSessionType | null;
-};
+/**
+ * A serializable configuration of the session behavior. Build it with the {@link SIQSessionBehavior}
+ * factory. Like the native Android `SessionBehavior` sealed class, only the always-new and
+ * continue-or-new behaviors have a session type.
+ */
+export type SIQSessionBehaviorData =
+  | {
+      /** Does not start a new session. */
+      type: SIQSessionBehaviorType.NONE;
+    }
+  | {
+      /** Always starts a new session, or continues an existing one if there is one. */
+      type:
+        | SIQSessionBehaviorType.ALWAYS_NEW
+        | SIQSessionBehaviorType.CONTINUE_OR_NEW;
+      /** The session type that the behavior applies to. */
+      sessionType: SIQSessionType;
+    };
 
 // ─── SIQConversationList factory ─────────────────────────────────────────────
 
 /**
- * Factory for building a conversation list configuration, mirroring
+ * Builds the configuration of a conversation list. It works like
  * `ZSIQConversationList` on iOS.
  *
  * @example
@@ -72,28 +95,28 @@ export type SIQSessionBehaviorData = {
  */
 export const SIQConversationList = {
   /**
-   * Builds a chat-only conversation list.
-   * @param filter - Which conversations to include by status (defaults to {@link SIQConversationFilter.ALL}).
+   * Builds a conversation list that has only chats.
+   * @param filter - The status of the conversations to include. The default is {@link SIQConversationFilter.ONGOING}, as on Android.
    */
   chat: (
-    filter: SIQConversationFilter = SIQConversationFilter.ALL
+    filter: SIQConversationFilter = SIQConversationFilter.ONGOING
   ): SIQConversationListData => ({
     type: SIQConversationType.CHAT,
     filter,
   }),
   /**
-   * Builds a call-only conversation list.
-   * @param filter - Which conversations to include by status (defaults to {@link SIQConversationFilter.ALL}).
+   * Builds a conversation list that has only calls.
+   * @param filter - The status of the conversations to include. The default is {@link SIQConversationFilter.ONGOING}, as on Android.
    */
   call: (
-    filter: SIQConversationFilter = SIQConversationFilter.ALL
+    filter: SIQConversationFilter = SIQConversationFilter.ONGOING
   ): SIQConversationListData => ({
     type: SIQConversationType.CALL,
     filter,
   }),
   /**
-   * Builds a conversation list containing both chats and calls.
-   * @param filter - Which conversations to include by status (defaults to {@link SIQConversationFilter.ALL}).
+   * Builds a conversation list that has both chats and calls.
+   * @param filter - The status of the conversations to include. The default is {@link SIQConversationFilter.ALL}.
    */
   all: (
     filter: SIQConversationFilter = SIQConversationFilter.ALL
@@ -102,21 +125,17 @@ export const SIQConversationList = {
     filter,
   }),
   /**
-   * Builds a conversation list that shows no existing conversations.
-   * @param filter - Which conversations to include by status (defaults to {@link SIQConversationFilter.ALL}).
+   * Builds a conversation list that shows no existing conversations. It has no status filter.
    */
-  none: (
-    filter: SIQConversationFilter = SIQConversationFilter.ALL
-  ): SIQConversationListData => ({
+  none: (): SIQConversationListData => ({
     type: SIQConversationType.NONE,
-    filter,
   }),
 };
 
 // ─── SIQSessionBehavior factory ──────────────────────────────────────────────
 
 /**
- * Factory for building a session behavior configuration, mirroring
+ * Builds the configuration of a session behavior. It works like
  * `ZSIQSessionBehavior` on iOS.
  *
  * @example
@@ -130,19 +149,18 @@ export const SIQSessionBehavior = {
   /** Does not start a new session. */
   none: {
     type: SIQSessionBehaviorType.NONE,
-    sessionType: null,
   } as SIQSessionBehaviorData,
   /**
    * Always starts a new session of the given type.
-   * @param sessionType - The session type to start (`chat` or `call`).
+   * @param sessionType - The session type to start, which is `chat` or `call`.
    */
   alwaysNew: (sessionType: SIQSessionType): SIQSessionBehaviorData => ({
     type: SIQSessionBehaviorType.ALWAYS_NEW,
     sessionType,
   }),
   /**
-   * Continues an existing session of the given type if available, otherwise starts a new one.
-   * @param sessionType - The session type to continue or start (`chat` or `call`).
+   * Continues an existing session of the given type if there is one. Otherwise, it starts a new one.
+   * @param sessionType - The session type to continue or start, which is `chat` or `call`.
    */
   continueOrNew: (sessionType: SIQSessionType): SIQSessionBehaviorData => ({
     type: SIQSessionBehaviorType.CONTINUE_OR_NEW,
@@ -152,37 +170,37 @@ export const SIQSessionBehavior = {
 
 // ─── Screen data shapes ───────────────────────────────────────────────────────
 
-/** A serializable conversation-screen configuration, built via the {@link SIQConversationScreen} factory. */
+/** A serializable configuration of a conversation screen. Build it with the {@link SIQConversationScreen} factory. */
 export type SIQConversationScreenData = {
-  /** Discriminator identifying a conversation screen. */
+  /** The value that marks this as a conversation screen. */
   screenType: 'conversation';
-  /** Present when opening an existing conversation by ID. */
+  /** The ID of an existing conversation to open. It is set only when you open a conversation by its ID. */
   id?: string;
-  /** The conversation list configuration for the screen. */
+  /** The configuration of the conversation list on the screen. */
   list: SIQConversationListData;
-  /** The session type of the screen. */
-  sessionType: SIQSessionType;
-  /** The session behavior applied when presenting the screen. */
+  /** The session type of the screen. It is not set for a list with the none session behavior, as on Android. */
+  sessionType?: SIQSessionType;
+  /** The session behavior that the SDK uses when it opens the screen. */
   sessionBehavior: SIQSessionBehaviorData;
 };
 
-/** A serializable knowledge-base-screen configuration, built via the {@link SIQKnowledgeBaseScreen} factory. */
+/** A serializable configuration of a Knowledge Base screen. Build it with the {@link SIQKnowledgeBaseScreen} factory. */
 export type SIQKnowledgeBaseScreenData = {
-  /** Discriminator identifying a knowledge base screen. */
+  /** The value that marks this as a Knowledge Base screen. */
   screenType: 'knowledgeBase';
-  /** The knowledge base resource type shown by the screen. */
-  resourceType: 'articles';
-  /** Present when navigating directly to a specific resource. */
+  /** The Knowledge Base resource type that the screen shows. `both` works only on Android for now. */
+  resourceType: 'articles' | 'faqs' | 'both';
+  /** The ID of a resource to open directly. It is set only when you open a specific resource. */
   id?: string;
 };
 
-/** A screen configuration passed to {@link ZSIQPresentSDKTypes.presentSDK ZohoSalesIQ.presentSDK()} — either a conversation or a knowledge base screen. */
+/** A screen configuration that you pass to {@link ZSIQPresentSDKTypes.presentSDK ZohoSalesIQ.presentSDK()}. It is a conversation screen or a Knowledge Base screen. */
 export type SIQScreen = SIQConversationScreenData | SIQKnowledgeBaseScreenData;
 
 // ─── SIQConversationScreen factory ────────────────────────────────────────────
 
 /**
- * Factory for building a `ZSIQConversation` screen, mirroring the
+ * Builds a `ZSIQConversation` screen. It works like the
  * two designated initializers of `ZSIQConversation` on iOS.
  *
  * @example
@@ -199,16 +217,16 @@ export type SIQScreen = SIQConversationScreenData | SIQKnowledgeBaseScreenData;
  */
 export const SIQConversationScreen = {
   /**
-   * Open an existing conversation by its ID (mirrors iOS Init 1).
+   * Opens an existing conversation by its ID.
    *
-   * @param id - The conversation/chat reference ID.
-   * @param sessionType - The session type (`chat` or `call`).
-   * @param list - Which conversations to show in the list (defaults to all).
+   * @param id - The reference ID of the conversation or chat.
+   * @param sessionType - The session type, which is `chat` or `call`.
+   * @param list - The conversations to show in the list. The default is no list, as on Android.
    */
   withId: (
     id: string,
     sessionType: SIQSessionType,
-    list: SIQConversationListData = SIQConversationList.all()
+    list: SIQConversationListData = SIQConversationList.none()
   ): SIQConversationScreenData => ({
     screenType: 'conversation',
     id,
@@ -218,10 +236,10 @@ export const SIQConversationScreen = {
   }),
 
   /**
-   * Start or resume a conversation (mirrors iOS Init 2).
+   * Starts or resumes a conversation.
    *
-   * @param list - Which conversations to show in the list.
-   * @param sessionBehavior - How to behave when starting a new session (defaults to none).
+   * @param list - The conversations to show in the list.
+   * @param sessionBehavior - The behavior of the SDK when a new session starts. The default is none.
    */
   withList: (
     list: SIQConversationListData,
@@ -229,7 +247,10 @@ export const SIQConversationScreen = {
   ): SIQConversationScreenData => ({
     screenType: 'conversation',
     list,
-    sessionType: sessionBehavior.sessionType ?? SIQSessionType.CHAT,
+    // Like Android, the screen takes its session type from the behavior, and has none for the none behavior.
+    ...('sessionType' in sessionBehavior
+      ? { sessionType: sessionBehavior.sessionType }
+      : {}),
     sessionBehavior,
   }),
 };
@@ -237,24 +258,49 @@ export const SIQConversationScreen = {
 // ─── SIQKnowledgeBaseScreen factory ───────────────────────────────────────────
 
 /**
- * Factory for building a `ZSIQKnowledgeBase` screen, mirroring
+ * Builds a `ZSIQKnowledgeBase` screen. It works like
  * `ZSIQKnowledgeBase` on iOS.
  *
  * @example
  * ```ts
  * SIQKnowledgeBaseScreen.articles()
  * SIQKnowledgeBaseScreen.articles('articleId')
+ * SIQKnowledgeBaseScreen.faqs('faqId')
  * ```
  */
 export const SIQKnowledgeBaseScreen = {
   /**
-   * Open the articles knowledge base screen.
+   * Opens the Articles screen of the Knowledge Base.
    *
-   * @param id - Optional article ID to open directly.
+   * @param id - The ID of an article to open directly. This is optional.
    */
   articles: (id?: string): SIQKnowledgeBaseScreenData => ({
     screenType: 'knowledgeBase',
     resourceType: 'articles',
+    id,
+  }),
+
+  /**
+   * Opens the FAQs screen of the Knowledge Base.
+   *
+   * @param id - The ID of an FAQ to open directly. This is optional.
+   */
+  faqs: (id?: string): SIQKnowledgeBaseScreenData => ({
+    screenType: 'knowledgeBase',
+    resourceType: 'faqs',
+    id,
+  }),
+
+  /**
+   * Opens the combined Articles and FAQs screen of the Knowledge Base. This works only on Android for
+   * now. On iOS, `presentSDK` rejects it with `-1006`, because the iOS SDK opens one resource type at a
+   * time. The iOS SDK team is adding the combined screen.
+   *
+   * @param id - The ID of a resource to open directly. This is optional.
+   */
+  both: (id?: string): SIQKnowledgeBaseScreenData => ({
+    screenType: 'knowledgeBase',
+    resourceType: 'both',
     id,
   }),
 };
@@ -263,15 +309,16 @@ export const SIQKnowledgeBaseScreen = {
 
 export interface ZSIQPresentSDKTypes {
   /**
-   * Presents a SalesIQ screen using a structured screen configuration.
+   * Opens a SalesIQ screen from a screen configuration.
    *
-   * Mirrors `ZohoSalesIQ.present(_ screen: ZSIQScreen, showHomepage: Bool, completion:)`
+   * It works like `ZohoSalesIQ.present(_ screen: ZSIQScreen?, showHomepage: Bool, completion:)`
    * on iOS.
    *
-   * @param screen - The screen to present. Build using {@link SIQConversationScreen}
-   *   or {@link SIQKnowledgeBaseScreen} factory methods.
+   * @param screen - The screen to open. Build it with the {@link SIQConversationScreen}
+   *   or {@link SIQKnowledgeBaseScreen} factory methods. Without a screen, the SDK opens the way it
+   *   does when the visitor taps the launcher, and `showHomepage` has no effect.
    * @param showHomepage - Whether to show the SalesIQ homepage behind the screen.
-   * @returns A Promise resolving to `true` when the screen is presented successfully.
+   * @returns A Promise that resolves to `true` when the screen opens.
    *
    * @example
    * ```ts
@@ -284,7 +331,7 @@ export interface ZSIQPresentSDKTypes {
    *   true
    * );
    *
-   * // Open the articles knowledge base without homepage
+   * // Open the Knowledge Base articles without the homepage
    * ZohoSalesIQ.presentSDK(SIQKnowledgeBaseScreen.articles(), false);
    *
    * // Open an existing conversation by ID

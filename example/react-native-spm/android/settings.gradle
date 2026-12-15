@@ -1,0 +1,32 @@
+pluginManagement { includeBuild("../node_modules/@react-native/gradle-plugin") }
+plugins { id("com.facebook.react.settings") }
+
+// Autolinking.
+//
+// The react settings plugin spawns the React Native CLI through a raw ProcessBuilder that inherits
+// only the Gradle daemon's PATH. When node is provided by a version manager (nvm/fnm/asdf) it is
+// not on that PATH, so the default `autolinkLibrariesFromCommand()` fails with exit code 1.
+// Resolve an absolute node binary through a login shell so the command works regardless of how
+// node is installed. This sample is on its own React Native version, so react-native is installed
+// in this app's node_modules and not hoisted to the repository root.
+def nodeBinary = "node"
+try {
+    def process = ["bash", "-lc", "command -v node"].execute()
+    def resolved = process.text.trim()
+    if (process.waitFor() == 0 && resolved) {
+        nodeBinary = resolved
+    }
+} catch (ignored) {
+    // Fall back to bare "node" (relies on PATH).
+}
+
+extensions.configure(com.facebook.react.ReactSettingsExtension) { ex ->
+    // The command runs in the app folder (the parent of android/).
+    ex.autolinkLibrariesFromCommand(
+        [nodeBinary, "node_modules/react-native/cli.js", "config"]
+    )
+}
+
+rootProject.name = 'mobilistensampleapp'
+include ':app'
+includeBuild('../node_modules/@react-native/gradle-plugin')

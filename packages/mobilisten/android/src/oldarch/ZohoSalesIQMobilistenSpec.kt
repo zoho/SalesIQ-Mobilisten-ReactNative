@@ -20,7 +20,7 @@ abstract class ZohoSalesIQMobilistenSpec internal constructor(context: ReactAppl
 
     abstract fun getChats(listCallback: Callback)
     abstract fun getChatsWithFilter(filter: String, listCallback: Callback)
-    abstract fun getChatsList(promise: Promise)
+    abstract fun getChatsList(status: String?, promise: Promise)
     abstract fun getDepartments(departmentCallback: Callback)
     abstract fun fetchDepartments(promise: Promise)
     abstract fun isMultipleOpenChatRestricted(callback: Callback)
@@ -119,8 +119,13 @@ abstract class ZohoSalesIQMobilistenSpec internal constructor(context: ReactAppl
     )
 
     abstract fun updateConfiguration(key: String?, value: ReadableMap?)
+    abstract fun setTimeoutDuration(type: String, millis: Double)
     abstract fun refreshData(data: ReadableMap, promise: Promise)
     abstract fun setDataProvider(config: ReadableMap)
+    abstract fun setTriggerDataProvider(config: ReadableMap)
+    abstract fun handlePushNotificationAction(
+        actionIdentifier: String?, userInfo: ReadableMap, responseText: String?, promise: Promise,
+    )
     abstract fun registerLocalizationFile(fileName: String?)
     abstract fun setAttributes(attributesMap: ReadableMap, promise: Promise)
     abstract fun getCommunicationMode(promise: Promise)
@@ -132,7 +137,6 @@ abstract class ZohoSalesIQMobilistenSpec internal constructor(context: ReactAppl
     abstract fun helpCenterAsk(question: String?, promise: Promise)
     abstract fun disablePush(promise: Promise)
     abstract fun setUriScheme(scheme: ReadableMap)
-    abstract fun allowChatInOfflineMode(allow: Boolean)
     abstract fun setChatOfflineMessage(message: String?)
     abstract fun getBadgeCount(promise: Promise)
     abstract fun getKnowledgeBaseSingleResourceWithLanguageFallback(

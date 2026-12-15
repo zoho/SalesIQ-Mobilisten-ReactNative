@@ -22,19 +22,3 @@ export class SalesIQGuestUser extends SalesIQAuth {
   /** Discriminator identifying this auth type as a guest visitor. */
   type: string = 'guest';
 }
-
-// SIQJWTAuth is temporarily disabled until the dedicated auth-flow API lands.
-// Uncomment (and re-add to the export in src/index.tsx) to restore.
-// /**
-//  * JWT based auth data used to authenticate the user during SDK initialization.
-//  * Pass an instance as `auth` in the `SalesIQConfiguration` given to `ZohoSalesIQ.initialize()`.
-//  */
-// export class SIQJWTAuth extends SalesIQAuth {
-//     type: string = "jwt";
-//     token: string;
-//
-//     constructor(token: string) {
-//         super();
-//         this.token = token;
-//     }
-// }

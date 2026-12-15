@@ -2,7 +2,7 @@
 type LogTypes = 'INFO_LOG' | 'WARNING_LOG' | 'ERROR_LOG';
 
 export interface ZSIQLoggerTypes {
-  /** Namespace for the SalesIQ debug logger — enabling app-log requests and writing/reading logs (iOS). */
+  /** Provides the APIs for the SalesIQ debug logger. With them, you can turn on app log requests, and write or read logs on iOS. */
   Logger: {
     /** The info log severity level. */
     INFO: LogTypes;
@@ -12,41 +12,41 @@ export interface ZSIQLoggerTypes {
     ERROR: LogTypes;
 
     /**
-     * This API lets you request the application debug logs from the visitor. You can either choose to enable or disable the request app log feature for your operators in the SalesIQ chat window by setting the boolean value.
-     * @param value - `true` to enable the request-app-log feature for operators, `false` to disable it.
+     * Lets your operators ask the visitor for the debug logs of your app. Pass a boolean to turn the request app log feature on or off in the SalesIQ chat window.
+     * @param value - `true` to turn on the request app log feature for operators, or `false` to turn it off.
      * @returns
      */
     setEnabled: (value: boolean) => void;
 
     /**
-     * This API is used to check whether the Logger is enabled.
-     * @param callback - Invoked with `true` if the logger is enabled, `false` otherwise.
+     * Checks whether the logger is turned on.
+     * @param callback - Called with `true` if the logger is on, or with `false` otherwise.
      * @returns
      */
     isEnabled: (callback?: (enabled: boolean) => void) => void;
 
     /**
-     * This API helps to set the path for recording and storing the debug Logs.
+     * Sets the path where the SDK records and stores the debug logs.
      *
-     * When using this API, logs will be written in the given path, else it will be saved on the default path.
-     * @param url - The file-system path where the debug logs should be recorded and stored.
+     * When you use this API, the SDK writes the logs to the given path. Otherwise, it saves them in the default path.
+     * @param url - The path in the file system where the SDK records and stores the debug logs.
      * @returns
      */
     setPathForiOS: (url: string) => void;
 
     /**
-     * This API is used to clear the written debug logs.
+     * Clears the debug logs that the SDK wrote.
      *
      * @returns
      */
     clearLogsForiOS: () => void;
 
     /**
-     * The logs are disabled by default. In order to use {@link ZSIQLoggerTypes.Logger ZohoSalesIQ.Logger.writeLogForiOS()} function, Ensure the bool value of `ZohoSalesIQ.Logger.setEnabled(value: boolean)` is set as true.
+     * Writes a debug log entry on iOS. Logs are off by default. Before you call {@link ZSIQLoggerTypes.Logger ZohoSalesIQ.Logger.writeLogForiOS()}, turn on the logger with `ZohoSalesIQ.Logger.setEnabled(true)`.
      *
-     * @param log - The log message text to write.
-     * @param level - The severity level of the log entry (`INFO_LOG`, `WARNING_LOG`, or `ERROR_LOG`).
-     * @param callback - Invoked with `true` if the log was written successfully, `false` otherwise.
+     * @param log - The text of the log message to write.
+     * @param level - The severity level of the log entry, which is `INFO_LOG`, `WARNING_LOG`, or `ERROR_LOG`.
+     * @param callback - Called with `true` if the log was written, or with `false` otherwise.
      * @returns
      */
     writeLogForiOS: (

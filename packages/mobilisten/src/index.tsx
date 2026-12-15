@@ -1,5 +1,4 @@
 export { default as SIQTheme } from './components/ios-theme';
-// SIQJWTAuth temporarily disabled — see packages/mobilisten/src/components/auth/index.ts
 export { SalesIQUser, SalesIQGuestUser } from './components/auth';
 export { SalesIQAuth } from './components/auth/SalesIQAuth';
 export { ZSIQWrapper as ZohoSalesIQ } from './components';
@@ -22,6 +21,43 @@ export type {
   SIQSessionBehaviorData,
 } from './components/screen/types/Screen';
 export { SIQSalutation } from './components/visitor/types/Visitor';
+export { SalesIQTriggerSourceType } from './components/trigger/types/Trigger';
+export type {
+  SalesIQTrigger,
+  SalesIQTriggerSource,
+  TriggerSourceLandedOnApp,
+  TriggerSourceAccessedPage,
+  TriggerSourceClickedOnChatWidget,
+  TriggerSourcePerformedCustomAction,
+  SalesIQTriggerDataProvider,
+  TriggerDisplayFields,
+} from './components/trigger/types/Trigger';
+export { SalesIQTimeoutType } from './types/SalesIQTimeoutType';
+export type {
+  Resource,
+  ResourceArticle,
+  ResourceFAQ,
+  ResourceCategoryReference,
+  ResourceLanguage,
+  ResourceUser,
+  ResourceStats,
+  ResourceAction,
+  ResourceCategory,
+  ResourceDepartment,
+} from './components/knowledgebase/types/Resource';
+export { SalesIQNotificationPayloadCallOperation } from './components/notification/types/Notification';
+export type {
+  SalesIQNotificationPayloadDepartment,
+  SalesIQNotificationPayloadChat,
+  SalesIQNotificationPayloadVisitorHistory,
+  SalesIQNotificationPayloadEndChatDetails,
+  SalesIQNotificationPayloadCall,
+  ChatNotificationPayloadType,
+  VisitorHistoryNotificationPayloadType,
+  EndChatDetailsNotificationPayload,
+  CallDetailsNotificationPayload,
+  ZSIQNotificationPayloadResult,
+} from './components/notification/types/Notification';
 export type {
   SalesIQVisitorProfile,
   SIQVisitorContact,

@@ -61,6 +61,9 @@ import com.zoho.livechat.android.listeners.UnRegisterListener
 import com.zoho.livechat.android.modules.conversations.models.SalesIQConversation
 import com.zoho.livechat.android.modules.conversations.providers.DataProviderCallback
 import com.zoho.livechat.android.modules.conversations.providers.SalesIQConversationDataProvider
+import com.zoho.livechat.android.modules.triggers.models.SalesIQTrigger
+import com.zoho.livechat.android.modules.triggers.models.SalesIQTriggerSource
+import com.zoho.livechat.android.modules.triggers.providers.SalesIQTriggerDataProvider
 import com.zoho.livechat.android.modules.common.DataModule.sharedPreferences
 import com.zoho.livechat.android.modules.common.data.local.MobilistenEncryptedSharedPreferences
 import com.zoho.livechat.android.modules.common.domain.entities.DebugInfoData
@@ -166,6 +169,40 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         }
     }
 
+    // Trigger data-provider state. requestId -> the SDK's pending display-fields callback, kept until
+    // JS replies with the fields.
+    private val pendingTriggerDisplayFieldsCallbacks =
+        ConcurrentHashMap<String, DataProviderCallback<Map<String, String>>>()
+
+    @Volatile
+    private var isTriggerDisplayFieldsProviderEnabled = false
+
+    // Bridges the SDK's trigger display-field requests to JS, the same way as the conversation
+    // provider. A request that JS never answers is dropped after PENDING_FIELDS_REQUEST_LIFETIME_MILLIS.
+    private val triggerDataProvider = object : SalesIQTriggerDataProvider {
+        override fun getDisplayFields(
+            trigger: SalesIQTrigger,
+            callback: DataProviderCallback<Map<String, String>>,
+        ) {
+            if (!isTriggerDisplayFieldsProviderEnabled) {
+                callback.onResult(null)
+                return
+            }
+
+            val requestId = UUID.randomUUID().toString()
+            pendingTriggerDisplayFieldsCallbacks[requestId] = callback
+            HANDLER.postDelayed(
+                { pendingTriggerDisplayFieldsCallbacks.remove(requestId) },
+                PENDING_FIELDS_REQUEST_LIFETIME_MILLIS
+            )
+
+            val eventMap = WritableNativeMap()
+            eventMap.putString("requestId", requestId) // No I18N
+            eventMap.putMap("trigger", trigger.toTriggerMap()) // No I18N
+            eventEmitter(TRIGGER_DISPLAY_FIELDS_REQUEST, eventMap)
+        }
+    }
+
     internal class Font {
         var regular: String? = null
         var medium: String? = null
@@ -234,6 +271,7 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             constants["LAUNCHER_VERTICAL_BOTTOM"] = LAUNCHER_VERTICAL_BOTTOM // No I18N
 
             constants["RESOURCE_ARTICLES"] = RESOURCE_ARTICLES // No I18N
+            constants["RESOURCE_FAQS"] = RESOURCE_FAQS // No I18N
 
             constants["CHAT_EVENT_LISTENER"] = CHAT_EVENT_LISTENER // No I18N
             constants["KNOWLEDGEBASE_EVENT_LISTENER"] = KNOWLEDGEBASE_EVENT_LISTENER // No I18N
@@ -303,7 +341,7 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         val canInvokeCallBack = booleanArrayOf(true)
         ZohoSalesIQ.setPlatformName(SalesIQConstants.Platform.REACT_NATIVE)
 
-        // Visitor authentication (registered / guest / JWT) is intentionally not handled here —
+        // Visitor authentication (registered or guest) is intentionally not handled here —
         // it will be provided by a dedicated upcoming API rather than via SalesIQConfiguration.
 
         val fontsMap = readableMap.getMap("fonts")
@@ -399,21 +437,41 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
     }
 
     @ReactMethod
-    fun getChatsList(promise: Promise) {
-        HANDLER.post {
-            ZohoSalesIQ.Chat.getList(object : ConversationListener {
-                override fun onSuccess(arrayList: ArrayList<VisitorChat>) {
+    fun getChatsList(status: String?, promise: Promise) {
+        // Chat.getList reads the SDK database and does not touch the UI, so it runs on the
+        // calling thread instead of the main thread.
+        try {
+            val listener = object : ConversationListener {
+                override fun onSuccess(visitorChats: ArrayList<VisitorChat>?) {
+                    // Chat.getList returns SalesIQConversation maps. The native SDK still returns
+                    // VisitorChat, so the bridge converts each chat.
                     val array: WritableArray = WritableNativeArray()
-                    for (i in arrayList.indices) {
-                        array.pushMap(getChatMapObject(arrayList[i]))
+                    visitorChats?.forEach { visitorChat ->
+                        try {
+                            array.pushMap(visitorChat.toSalesIQConversation().toSalesIQConversationMap())
+                        } catch (throwable: Throwable) {
+                            LiveChatUtil.log("MobilistenPlugin - Chat.getList skipped a chat that could not be converted") // No I18N
+                            LiveChatUtil.log(throwable)
+                        }
                     }
                     promise.resolve(array)
                 }
 
-                override fun onFailure(code: Int, message: String) {
+                override fun onFailure(code: Int, message: String?) {
                     promise.reject(code.toString(), message) // No I18N
                 }
-            })
+            }
+            when {
+                status == null -> ZohoSalesIQ.Chat.getList(listener)
+                isValidFilterName(status) -> ZohoSalesIQ.Chat.getList(getFilterName(status), listener)
+                else -> {
+                    LiveChatUtil.log("MobilistenPlugin - Chat.getList called with an invalid status: $status") // No I18N
+                    promise.reject(INVALID_CHAT_STATUS_CODE, "$INVALID_CHAT_STATUS_MESSAGE: $status") // No I18N
+                }
+            }
+        } catch (throwable: Throwable) {
+            LiveChatUtil.log(throwable)
+            promise.reject("-1000", throwable.message, throwable) // No I18N
         }
     }
 
@@ -1232,8 +1290,8 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             resource: Resource?,
         ) {
             val resourceMap: WritableMap = WritableNativeMap()
-            resourceMap.putString("type", RESOURCE_ARTICLES) // No I18N
-            resourceMap.putMap("resource", resource.toWritableMap()) // No I18N
+            resourceMap.putString("type", if (type == ZohoSalesIQ.ResourceType.FAQs) RESOURCE_FAQS else RESOURCE_ARTICLES) // No I18N
+            resourceMap.putMap("resource", resource.toResourceMap()) // No I18N
             eventEmitter(EVENT_RESOURCE_OPENED, resourceMap.copy())
 
             eventEmitter(
@@ -1248,8 +1306,8 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             resource: Resource?,
         ) {
             val resourceMap: WritableMap = WritableNativeMap()
-            resourceMap.putString("type", RESOURCE_ARTICLES) // No I18N
-            resourceMap.putMap("resource", resource.toWritableMap()) // No I18N
+            resourceMap.putString("type", if (type == ZohoSalesIQ.ResourceType.FAQs) RESOURCE_FAQS else RESOURCE_ARTICLES) // No I18N
+            resourceMap.putMap("resource", resource.toResourceMap()) // No I18N
             eventEmitter(EVENT_RESOURCE_CLOSED, resourceMap.copy())
 
             eventEmitter(
@@ -1264,8 +1322,8 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             resource: Resource?,
         ) {
             val resourceMap: WritableMap = WritableNativeMap()
-            resourceMap.putString("type", RESOURCE_ARTICLES) // No I18N
-            resourceMap.putMap("resource", resource.toWritableMap()) // No I18N
+            resourceMap.putString("type", if (type == ZohoSalesIQ.ResourceType.FAQs) RESOURCE_FAQS else RESOURCE_ARTICLES) // No I18N
+            resourceMap.putMap("resource", resource.toResourceMap()) // No I18N
             eventEmitter(EVENT_RESOURCE_LIKED, resourceMap.copy())
 
             eventEmitter(
@@ -1280,8 +1338,8 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             resource: Resource?,
         ) {
             val resourceMap: WritableMap = WritableNativeMap()
-            resourceMap.putString("type", RESOURCE_ARTICLES) // No I18N
-            resourceMap.putMap("resource", resource.toWritableMap()) // No I18N
+            resourceMap.putString("type", if (type == ZohoSalesIQ.ResourceType.FAQs) RESOURCE_FAQS else RESOURCE_ARTICLES) // No I18N
+            resourceMap.putMap("resource", resource.toResourceMap()) // No I18N
             eventEmitter(EVENT_RESOURCE_DISLIKED, resourceMap.copy())
             eventEmitter(
                 KNOWLEDGEBASE_EVENT_LISTENER, RNZohoSalesIQCore.getEventEmitterObjectWithMap(
@@ -1598,6 +1656,18 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
                         }
                     }
                 }
+
+                "triggerDisplayFieldsResponse" -> if (objects.size() > 0) { // No I18N
+                    val payload = objects.getMap(0)
+                    if (payload != null) {
+                        val requestId = payload.getString("requestId") // No I18N
+                        val fieldsMap = payload.getMap("fields") // No I18N
+                        if (requestId != null) {
+                            pendingTriggerDisplayFieldsCallbacks.remove(requestId)
+                                ?.onResult(fieldsMap?.let { getStringMap(it) } ?: emptyMap())
+                        }
+                    }
+                }
             }
         }
     }
@@ -1728,11 +1798,6 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
     }
 
     @ReactMethod
-    fun allowChatInOfflineMode(allow: Boolean) {
-        HANDLER.post { ZohoSalesIQ.Chat.allowChatInOfflineMode(allow) }
-    }
-
-    @ReactMethod
     fun setChatOfflineMessage(message: String?) {
         // Note: Setting a custom offline message is an iOS-only native API
         // (ZohoSalesIQ.Chat.setOfflineMessage(message)); no Android equivalent.
@@ -1774,6 +1839,8 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
     private fun getResourceType(value: String): ZohoSalesIQ.ResourceType? {
         val resourceType = if (RESOURCE_ARTICLES == value) {
             ZohoSalesIQ.ResourceType.Articles
+        } else if (RESOURCE_FAQS == value) {
+            ZohoSalesIQ.ResourceType.FAQs
         } else {
             null
         }
@@ -1856,10 +1923,11 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         executeIfResourceTypeIsValid(
             type, callback
         ) {
+            // The SDK no longer has a form without the language fallback. true is its default.
             ZohoSalesIQ.KnowledgeBase.getSingleResource(
-                getResourceType(type)!!, id.orEmpty(), object : ResourceListener {
+                getResourceType(type)!!, id.orEmpty(), true, object : ResourceListener {
                     override fun onSuccess(resource: Resource?) {
-                        callback.invoke(null, resource.toWritableMap())
+                        callback.invoke(null, resource.toResourceMap())
                     }
 
                     override fun onFailure(code: Int, message: String?) {
@@ -1885,7 +1953,7 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
                 shouldFallbackToDefaultLanguage,
                 object : ResourceListener {
                     override fun onSuccess(resource: Resource?) {
-                        promise.resolve(resource.toWritableMap())
+                        promise.resolve(resource.toResourceMap())
                     }
 
                     override fun onFailure(code: Int, message: String?) {
@@ -1914,9 +1982,9 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
                 departmentID,
                 parentCategoryID,
                 searchKey,
+                includeChildCategoryResources,
                 page,
                 limit,
-                includeChildCategoryResources,
                 object : ResourcesListener {
                     override fun onSuccess(
                         articles: List<Resource>,
@@ -1950,16 +2018,16 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
                 departmentID,
                 parentCategoryID,
                 searchKey,
+                false,
                 page,
                 limit,
-                false,
                 object : ResourcesListener {
                     override fun onSuccess(
                         articles: List<Resource>,
                         moreDataAvailable: Boolean,
                     ) {
                         callback.invoke(
-                            null, articles.toWritableArray(), moreDataAvailable
+                            null, articles.toResourceArray(), moreDataAvailable
                         )
                     }
 
@@ -1975,7 +2043,7 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         moreDataAvailable: Boolean,
     ): WritableMap {
         val map: WritableMap = WritableNativeMap()
-        map.putArray("resources", articles.toWritableArray()) // No I18N
+        map.putArray("resources", articles.toResourceArray()) // No I18N
         map.putBoolean("moreDataAvailable", moreDataAvailable) // No I18N
         return map
     }
@@ -2035,6 +2103,10 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             }
         }
 
+        // A JavaScript number arrives as a Double. LiveChatUtil.getLong("3000.0") fails and returns 0,
+        // so convert the number directly.
+        fun toLongValue(value: Any?): Long = (value as? Number)?.toLong() ?: LiveChatUtil.getLong(value)
+
         var configurationKey: String? = null
         when (key) {
             "NeutralRatingDisabled" -> {
@@ -2076,37 +2148,89 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
                 System.setProperty(configurationKey, value.toString())
             }
         } else {
-            when (key) {
-                "IncludeVisitorInfoInConversationInfo" -> {
-                    ZohoSalesIQ.setConfig(
-                        SalesIQConfig.IncludeVisitorInfoWithDisplayFields(
-                            LiveChatUtil.getBoolean(value)
+            try {
+                when (key) {
+                    "IncludeVisitorInfoInConversationInfo" -> {
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.IncludeVisitorInfoWithDisplayFields(
+                                LiveChatUtil.getBoolean(value)
+                            )
                         )
-                    )
-                }
+                    }
 
-                "HideCreditCardMaskingConsentAlert" -> {
-                    ZohoSalesIQ.setConfig(
-                        SalesIQConfig.BypassCreditCardMaskingConsent(LiveChatUtil.getBoolean(value))
-                    )
-                }
+                    "ConnectionUIDelayDuration" -> {
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.ConnectionUIDelayDuration(toLongValue(value))
+                        )
+                    }
 
-                "SecretFieldsProviderTimeout" -> {
-                    ZohoSalesIQ.setTimeout(
-                        SalesIQTimeoutType.SECRET_FIELDS, LiveChatUtil.getLong(value)
-                    )
-                }
+                    "HideCreditCardMaskingConsentAlert" -> {
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.BypassCreditCardMaskingConsent(LiveChatUtil.getBoolean(value))
+                        )
+                    }
 
-                "DisplayFieldsProviderTimeout" -> {
-                    ZohoSalesIQ.setTimeout(
-                        SalesIQTimeoutType.DISPLAY_FIELDS, LiveChatUtil.getLong(value)
-                    )
-                }
+                    "SecretFieldsProviderTimeout" -> {
+                        ZohoSalesIQ.setTimeout(
+                            SalesIQTimeoutType.SECRET_FIELDS, toLongValue(value)
+                        )
+                    }
 
-                else -> {
-                    LiveChatUtil.log("MobilistenPlugin - Invalid configuration key: $key")
+                    "DisplayFieldsProviderTimeout" -> {
+                        ZohoSalesIQ.setTimeout(
+                            SalesIQTimeoutType.DISPLAY_FIELDS, toLongValue(value)
+                        )
+                    }
+
+                    "StopAVLibraryInitialization" -> { // No I18N
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.StopAVLibraryInitialization(LiveChatUtil.getBoolean(value))
+                        )
+                    }
+
+                    "FeedbackCardsDeletionExpiryDuration" -> { // No I18N
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.FeedbackCardsDeletionExpiryDuration(toLongValue(value))
+                        )
+                    }
+
+                    "ReplyEnabled" -> { // No I18N
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.ReplyEnabled(LiveChatUtil.getBoolean(value))
+                        )
+                    }
+
+                    "AllowTriggersInsideSDKChatWidget" -> { // No I18N
+                        ZohoSalesIQ.setConfig(
+                            SalesIQConfig.AllowTriggersInsideSDKChatWidget(LiveChatUtil.getBoolean(value))
+                        )
+                    }
+
+                    else -> {
+                        LiveChatUtil.log("MobilistenPlugin - Invalid configuration key: $key")
+                    }
                 }
+            } catch (e: Throwable) {
+                LiveChatUtil.log(e)
             }
+        }
+    }
+
+    // Sets a SalesIQTimeoutType timeout, in milliseconds.
+    fun setTimeoutDuration(type: String, millis: Double) {
+        try {
+            val timeoutType = when (type) {
+                "SECRET_FIELDS" -> SalesIQTimeoutType.SECRET_FIELDS // No I18N
+                "DISPLAY_FIELDS" -> SalesIQTimeoutType.DISPLAY_FIELDS // No I18N
+                else -> null
+            }
+            if (timeoutType == null) {
+                LiveChatUtil.log("MobilistenPlugin - setTimeout: unknown timeout type $type") // No I18N
+                return
+            }
+            ZohoSalesIQ.setTimeout(timeoutType, millis.toLong())
+        } catch (e: Throwable) {
+            LiveChatUtil.log(e)
         }
     }
 
@@ -2168,6 +2292,53 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         }
     }
 
+    @ReactMethod
+    fun setTriggerDataProvider(config: ReadableMap) {
+        isTriggerDisplayFieldsProviderEnabled =
+            config.hasKey("displayFieldsEnabled") && config.getBoolean("displayFieldsEnabled")
+
+        HANDLER.post {
+            if (isTriggerDisplayFieldsProviderEnabled) {
+                ZohoSalesIQ.Trigger.setDataProvider(triggerDataProvider)
+            } else {
+                clearPendingTriggerProviderCallbacks()
+                ZohoSalesIQ.Trigger.setDataProvider(null)
+            }
+        }
+    }
+
+    private fun clearPendingTriggerProviderCallbacks() {
+        pendingTriggerDisplayFieldsCallbacks.values.forEach { it.onResult(null) }
+        pendingTriggerDisplayFieldsCallbacks.clear()
+    }
+
+    // The JS SalesIQTrigger shape: the source, plus the page title, action name, and custom chat ID
+    // when they are set. The same as on iOS.
+    private fun SalesIQTrigger.toTriggerMap(): WritableMap {
+        val triggerMap = WritableNativeMap()
+        when (val triggerSource = source) {
+            is SalesIQTriggerSource.LandedOnApp -> triggerMap.putString("source", "LANDED_ON_APP") // No I18N
+            is SalesIQTriggerSource.AccessedPage -> {
+                triggerMap.putString("source", "ACCESSED_PAGE") // No I18N
+                triggerSource.pageTitle?.let { triggerMap.putString("pageTitle", it) } // No I18N
+            }
+            is SalesIQTriggerSource.ClickedOnChatWidget -> triggerMap.putString("source", "CLICKED_ON_CHAT_WIDGET") // No I18N
+            is SalesIQTriggerSource.PerformedCustomAction -> {
+                triggerMap.putString("source", "PERFORMED_CUSTOM_ACTION") // No I18N
+                triggerMap.putString("actionName", triggerSource.actionName) // No I18N
+            }
+        }
+        customChatId?.let { triggerMap.putString("customChatId", it) } // No I18N
+        return triggerMap
+    }
+
+    // iOS only: the Android SDK handles notification taps and actions itself, so this only resolves.
+    @ReactMethod
+    fun handlePushNotificationAction(promise: Promise) {
+        LiveChatUtil.log("MobilistenPlugin - handlePushNotificationAction is not supported on Android") // No I18N
+        promise.resolve(null)
+    }
+
     private fun clearPendingConversationProviderCallbacks() {
         pendingSecretFieldsCallbacks.values.forEach { it.onResult(null) }
         pendingDisplayFieldsCallbacks.values.forEach { it.onResult(null) }
@@ -2198,6 +2369,7 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             "HOMEPAGE_WIDGET_CHAT" -> ZohoSalesIQ.Homepage.Widget.CHAT
             "HOMEPAGE_WIDGET_CALL" -> ZohoSalesIQ.Homepage.Widget.CALL
             "HOMEPAGE_WIDGET_ARTICLES" -> ZohoSalesIQ.Homepage.Widget.ARTICLES
+            "HOMEPAGE_WIDGET_FAQS" -> ZohoSalesIQ.Homepage.Widget.FAQS
             "HOMEPAGE_WIDGET_PREVIOUS_CONVERSATION" -> ZohoSalesIQ.Homepage.Widget.PREVIOUS_CONVERSATIONS
             "HOMEPAGE_WIDGET_IMAGE_CARD" -> ZohoSalesIQ.Homepage.Widget.IMAGE_CARD
             "HOMEPAGE_WIDGET_VIDEO_CARD" -> ZohoSalesIQ.Homepage.Widget.VIDEO_CARD
@@ -2267,9 +2439,15 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
 
                 "knowledgeBase" -> { // No I18N
                     val id = if (screen.hasKey("id")) screen.getString("id") else null // No I18N
-                    val siqScreen = PresentOptions.Screen.KnowledgeBase(
-                        PresentOptions.Screen.KnowledgeBase.ResourceType.ARTICLES, id
-                    )
+                    val resourceTypeName =
+                        if (screen.hasKey("resourceType")) screen.getString("resourceType") else null // No I18N
+                    // Any other value opens articles, as on iOS.
+                    val resourceType = when (resourceTypeName) {
+                        "faqs" -> PresentOptions.Screen.KnowledgeBase.ResourceType.FAQ // No I18N
+                        "both" -> PresentOptions.Screen.KnowledgeBase.ResourceType.BOTH // No I18N
+                        else -> PresentOptions.Screen.KnowledgeBase.ResourceType.ARTICLES
+                    }
+                    val siqScreen = PresentOptions.Screen.KnowledgeBase(resourceType, id)
 
                     val presentOptions =
                         PresentOptions(screen = siqScreen, isHomepageEnabled = showHomepage)
@@ -2383,7 +2561,10 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
 
     private fun parseSIQConversationList(map: ReadableMap?): PresentOptions.ConversationList {
         val type = map?.getString("type") ?: "all" // No I18N
-        val filter = parseSIQConversationFilter(map?.getString("filter")) // No I18N
+        // The none list has no filter, as on Android, so the key can be missing.
+        val filter = parseSIQConversationFilter(
+            if (map?.hasKey("filter") == true) map.getString("filter") else null // No I18N
+        )
         return when (type) {
             "chat" -> PresentOptions.ConversationList.Chat(filter) // No I18N
             "call" -> PresentOptions.ConversationList.Call(filter) // No I18N
@@ -2409,8 +2590,10 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
     }
 
     private fun parseSIQSessionBehavior(map: ReadableMap?): PresentOptions.Screen.Conversation.SessionBehavior {
-        val sessionType = parseSIQSessionType(map?.getString("sessionType"))
-            ?: PresentOptions.Screen.Conversation.SessionType.CHAT // No I18N
+        // The none behavior has no session type, as on Android, so the key can be missing.
+        val sessionType = parseSIQSessionType(
+            if (map?.hasKey("sessionType") == true) map.getString("sessionType") else null // No I18N
+        ) ?: PresentOptions.Screen.Conversation.SessionType.CHAT
         return when (map?.getString("type")) { // No I18N
             "alwaysNew" -> PresentOptions.Screen.Conversation.SessionBehavior.AlwaysNew(sessionType) // No I18N
             "continueOrNew" -> PresentOptions.Screen.Conversation.SessionBehavior.ContinueOrNew(
@@ -2447,6 +2630,31 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
     }
 
     companion object {
+        // Serializes a Knowledge Base resource in the shape of the native Resource sealed class: an
+        // Article or an FAQ, marked with type. Gson keeps the serialized names, such as display_name and
+        // default_question, so a second pass turns every key into camelCase. Gson also skips FAQ.title,
+        // which is a getter for defaultQuestion, so the bridge adds it.
+        private fun Resource?.toResourceMap(): WritableMap {
+            val resourceMap = toWritableMap().toWritableMap()
+            when (this) {
+                is Resource.Article -> resourceMap.putString("type", "ARTICLE") // No I18N
+                is Resource.FAQ -> {
+                    resourceMap.putString("type", "FAQ") // No I18N
+                    if (!resourceMap.hasKey("title")) { // No I18N
+                        defaultQuestion?.let { resourceMap.putString("title", it) } // No I18N
+                    }
+                }
+                null -> Unit
+            }
+            return resourceMap
+        }
+
+        private fun List<Resource>.toResourceArray(): WritableArray {
+            val resourceArray = WritableNativeArray()
+            forEach { resourceArray.pushMap(it.toResourceMap()) }
+            return resourceArray
+        }
+
         private var fcmToken: String? = null
         private var isTestDevice = true
         private var reactContext: ReactApplicationContext? = null
@@ -2483,6 +2691,11 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
             "conversationSecretFieldsRequest" // No I18N
         private const val CONVERSATION_DISPLAY_FIELDS_REQUEST =
             "conversationDisplayFieldsRequest" // No I18N
+        private const val TRIGGER_DISPLAY_FIELDS_REQUEST =
+            "triggerDisplayFieldsRequest" // No I18N
+
+        // How long an unanswered trigger fields request stays in the pending map, as on iOS.
+        private const val PENDING_FIELDS_REQUEST_LIFETIME_MILLIS = 120_000L
 
         private const val TYPE_OPEN = "OPEN" // No I18N
         private const val TYPE_CONNECTED = "CONNECTED" // No I18N
@@ -2502,6 +2715,8 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
 
         private const val INVALID_FILTER_CODE = 604 // No I18N
         private const val INVALID_FILTER_TYPE = "Invalid filter type" // No I18N
+        private const val INVALID_CHAT_STATUS_CODE = "-1007" // No I18N
+        private const val INVALID_CHAT_STATUS_MESSAGE = "Invalid chat status" // No I18N
 
         private const val LAUNCHER_MODE_STATIC = 1
         private const val LAUNCHER_MODE_FLOATING = 2
@@ -2726,6 +2941,72 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         }
 
         private var pendingEvents: HashMap<String, Any?>? = null
+
+        // Builds the native SalesIQConversation.Chat from a VisitorChat, so that Chat.getList returns
+        // the same map as the conversation listeners and data providers. It exists only until the
+        // native Chat.getList returns SalesIQConversation, and then the bridge serializes that directly.
+        // As in the native SDK, a REJECTED media status has no SalesIQConversation value and is left out.
+        private fun VisitorChat.toSalesIQConversation(): SalesIQConversation.Chat {
+            val message = lastMessage
+            return SalesIQConversation.Chat(
+                id = chatID,
+                customConversationId = customChatId,
+                question = question,
+                attenderId = attenderId,
+                attenderName = attenderName,
+                attenderEmail = attenderEmail,
+                departmentName = departmentName,
+                isBotAttender = isBotAttender,
+                status = SalesIQConversation.Chat.Status.values().firstOrNull { it.name == chatStatus },
+                feedback = feedbackMessage,
+                rating = rating,
+                unreadCount = unreadCount,
+                queuePosition = if (queuePosition > 0) queuePosition else -1,
+                lastSalesIQMessage = message?.let {
+                    SalesIQConversation.Chat.SalesIQMessage(
+                        sender = it.sender,
+                        text = it.text,
+                        type = it.type,
+                        senderId = it.senderId,
+                        time = it.time,
+                        isRead = it.isRead,
+                        sentByVisitor = it.sentByVisitor,
+                        file = it.file?.let { file ->
+                            SalesIQConversation.Chat.SalesIQMessage.SalesIQFile(
+                                name = file.name,
+                                contentType = file.contentType,
+                                comment = file.comment,
+                                size = file.size
+                            )
+                        },
+                        status = it.status?.let { status ->
+                            SalesIQConversation.Chat.SalesIQMessage.Status.values().firstOrNull { value -> value.name == status.name }
+                        }
+                    )
+                },
+                media = media?.let {
+                    SalesIQConversation.Media(
+                        id = it.id,
+                        endTime = it.endTime,
+                        initiatedBy = it.initiatedBy.toConversationUserType(),
+                        pickupTime = it.pickupTime,
+                        connectedTime = it.connectedTime,
+                        status = SalesIQConversation.Media.Status.values().firstOrNull { value -> value.name == it.status?.name },
+                        endedBy = it.endedBy.toConversationUserType(),
+                        type = it.type,
+                        createdTime = it.createdTime
+                    )
+                }
+            )
+        }
+
+        private fun VisitorChat.Media.UserType?.toConversationUserType(): SalesIQConversation.Media.UserType? {
+            return when (this) {
+                VisitorChat.Media.UserType.VISITOR -> SalesIQConversation.Media.UserType.VISITOR
+                VisitorChat.Media.UserType.AGENT -> SalesIQConversation.Media.UserType.OPERATOR
+                null -> null
+            }
+        }
 
         fun getChatMapObject(chat: VisitorChat?): WritableMap {
             if (chat == null) {
@@ -2961,6 +3242,7 @@ class RNZohoSalesIQ private constructor(reactContext: ReactApplicationContext) {
         }
 
         const val RESOURCE_ARTICLES: String = "RESOURCE_ARTICLES" // No I18N
+        const val RESOURCE_FAQS: String = "RESOURCE_FAQS" // No I18N
 
         val resourceTypeErrorMap: WritableMap
             get() {

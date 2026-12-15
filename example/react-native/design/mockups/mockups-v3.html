@@ -1,0 +1,734 @@
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --page:#FBFBFD; --card:#FFFFFF; --card2:#F6F7F9;
+    --border:#ECEEF2; --border2:#F1F2F5; --hair:#EFF1F5;
+    --ink:#0B1220; --ink2:#6E7683; --ink3:#9098A3;
+    --primary:#2E63F6; --teal:#12A06E; --coral:#D8722F; --danger:#E24B4A;
+    --tint-blue:#EAF0FF; --tint-teal:#E7F7F0; --tint-coral:#FBEFE6; --tint-red:#FCEBEB;
+    --seg-bg:#EFF1F5; --seg-on:#FFFFFF;
+    --board:#E9ECF1; --board2:#F3F5F8; --board-ink:#0B1220; --board-ink2:#5C6472;
+    --frame:#0B1220; --frame-edge:#232B3E; --statusink:#0B1220;
+    --shadow:0 10px 30px rgba(16,24,48,.12), 0 2px 8px rgba(16,24,48,.06);
+    --card-shadow:0 1px 2px rgba(16,24,48,.05);
+  }
+  body.dark {
+    --page:#0B1220; --card:#151B2B; --card2:#1B2233;
+    --border:#232B3E; --border2:#1E2536; --hair:#1E2537;
+    --ink:#F4F6FA; --ink2:#A0A8B8; --ink3:#6E7788;
+    --primary:#5A86FF; --teal:#35C79A; --coral:#F0955A; --danger:#F0706F;
+    --tint-blue:#17233F; --tint-teal:#123027; --tint-coral:#33251A; --tint-red:#3A1D1D;
+    --seg-bg:#1B2233; --seg-on:#2B344B;
+    --board:#070B14; --board2:#0E1420; --board-ink:#F4F6FA; --board-ink2:#8A93A6;
+    --frame:#000000; --frame-edge:#2A3244; --statusink:#F4F6FA;
+    --shadow:0 14px 40px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.4);
+    --card-shadow:0 1px 2px rgba(0,0,0,.3);
+  }
+  body { background:var(--board); color:var(--board-ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; -webkit-font-smoothing:antialiased; line-height:1.5; transition:background .35s ease, color .35s ease; }
+  .wrap { max-width:1360px; margin:0 auto; padding:40px 28px 80px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; margin-bottom:8px; }
+  .brand { display:flex; align-items:center; gap:14px; }
+  .brand-mark { width:44px; height:44px; border-radius:13px; background:var(--primary); display:flex; align-items:center; justify-content:center; box-shadow:0 6px 16px rgba(46,99,246,.35); }
+  .brand-mark svg { width:24px; height:24px; stroke:#fff; }
+  .brand h1 { font-size:22px; font-weight:600; letter-spacing:-.4px; line-height:1.1; }
+  .brand p { font-size:12.5px; color:var(--board-ink2); letter-spacing:.3px; margin-top:2px; }
+  .toggle { display:flex; background:var(--board2); border:1px solid var(--border); border-radius:100px; padding:4px; gap:2px; }
+  .toggle button { border:0; background:transparent; color:var(--board-ink2); font:inherit; font-size:13px; font-weight:500; padding:7px 14px; border-radius:100px; cursor:pointer; display:flex; align-items:center; gap:7px; transition:.2s; }
+  .toggle button svg { width:15px; height:15px; stroke:currentColor; }
+  .toggle button.on { background:var(--primary); color:#fff; box-shadow:0 2px 6px rgba(46,99,246,.35); }
+  .lede { color:var(--board-ink2); font-size:14.5px; max-width:78ch; margin:22px 0 24px; line-height:1.6; }
+  .lede b { color:var(--board-ink); font-weight:600; }
+  .newnote { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--board-ink2); margin-bottom:30px; }
+  .newpill { font-size:10.5px; font-weight:700; letter-spacing:.4px; color:#fff; background:var(--coral); border-radius:100px; padding:3px 9px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,332px)); gap:44px 30px; justify-content:center; align-items:start; }
+  .cell { display:flex; flex-direction:column; gap:16px; }
+  .cap { padding:0 4px; }
+  .cap .n { font-size:11px; font-weight:600; letter-spacing:1.2px; color:var(--primary); }
+  .cap h3 { font-size:16px; font-weight:600; letter-spacing:-.2px; margin-top:3px; }
+  .cap p { font-size:12.5px; color:var(--board-ink2); margin-top:3px; line-height:1.45; }
+  .phone { background:var(--frame); border-radius:46px; padding:11px; box-shadow:var(--shadow); border:1px solid var(--frame-edge); }
+  .screen { background:var(--page); border-radius:36px; overflow:hidden; position:relative; display:flex; flex-direction:column; transition:background .35s ease; }
+  .status { display:flex; align-items:center; justify-content:space-between; padding:14px 26px 4px; color:var(--statusink); }
+  .status .t { font-size:13px; font-weight:600; letter-spacing:.2px; }
+  .status .r { display:flex; align-items:center; gap:6px; }
+  .status .r svg { width:17px; height:13px; stroke:var(--statusink); fill:none; }
+  .bat { width:22px; height:11px; border:1.3px solid var(--statusink); border-radius:3px; position:relative; opacity:.9; }
+  .bat::after{ content:""; position:absolute; right:-3px; top:3px; width:2px; height:5px; background:var(--statusink); border-radius:0 1px 1px 0; }
+  .bat i{ position:absolute; left:1.5px; top:1.5px; bottom:1.5px; width:70%; background:var(--statusink); border-radius:1px; display:block; }
+  .appbar { padding:6px 20px 12px; }
+  .appbar .back { display:flex; align-items:center; gap:3px; color:var(--primary); font-size:14px; font-weight:500; margin-bottom:10px; }
+  .appbar .back svg{ width:20px; height:20px; stroke:var(--primary); }
+  .appbar h2 { font-size:27px; font-weight:600; letter-spacing:-.6px; color:var(--ink); }
+  .appbar .sub { font-size:13px; color:var(--ink2); margin-top:3px; }
+  .appbar.home { display:flex; align-items:flex-start; justify-content:space-between; }
+  .body { padding:4px 16px 22px; display:flex; flex-direction:column; gap:16px; }
+  .sec { display:flex; flex-direction:column; gap:9px; }
+  .sec-h { font-size:11px; font-weight:600; letter-spacing:1px; text-transform:uppercase; color:var(--ink3); padding:0 6px; display:flex; align-items:center; gap:7px; }
+  .sec-h .np { font-size:9px; font-weight:700; letter-spacing:.3px; color:var(--coral); background:var(--tint-coral); border-radius:100px; padding:2px 6px; letter-spacing:.2px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:var(--card-shadow); overflow:hidden; }
+  .row { display:flex; align-items:center; gap:13px; padding:13px 14px; }
+  .row + .row, .field + .row, .row + .field { border-top:1px solid var(--hair); }
+  .ic { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex:none; }
+  .ic svg { width:19px; height:19px; }
+  .tb{ background:var(--tint-blue);} .tb svg{ stroke:var(--primary);}
+  .tt{ background:var(--tint-teal);} .tt svg{ stroke:var(--teal);}
+  .tc{ background:var(--tint-coral);} .tc svg{ stroke:var(--coral);}
+  .tr2{ background:var(--tint-red);} .tr2 svg{ stroke:var(--danger);}
+  .rt { flex:1; min-width:0; }
+  .rt .ti { font-size:14.5px; font-weight:500; color:var(--ink); }
+  .rt .su { font-size:12px; color:var(--ink2); margin-top:1px; }
+  .chev { width:18px; height:18px; stroke:var(--ink3); flex:none; }
+  .val { font-size:13px; color:var(--ink2); font-weight:500; }
+  .btn { width:100%; border:0; border-radius:13px; padding:13px; font:inherit; font-size:14.5px; font-weight:600; cursor:default; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .btn svg{ width:18px; height:18px; }
+  .btn-primary { background:var(--primary); color:#fff; box-shadow:0 4px 12px rgba(46,99,246,.28); }
+  .btn-primary svg{ stroke:#fff; }
+  .btn-sec { background:var(--card); color:var(--primary); border:1px solid var(--border); box-shadow:var(--card-shadow); }
+  .btn-sec svg{ stroke:var(--primary); }
+  .btn-danger { background:transparent; color:var(--danger); border:1px solid var(--danger); }
+  .btn-row { display:flex; gap:10px; }
+  .btn-row .btn{ flex:1; }
+  .seg { display:flex; background:var(--seg-bg); border-radius:12px; padding:3px; }
+  .seg div { flex:1; text-align:center; font-size:12.5px; font-weight:500; color:var(--ink2); padding:8px 0; border-radius:9px; }
+  .seg div.on { background:var(--seg-on); color:var(--ink); box-shadow:0 1px 3px rgba(16,24,48,.14); font-weight:600; }
+  .seg.sm div { font-size:11.5px; padding:6px 0; }
+  .sw2 { width:44px; height:27px; border-radius:100px; background:var(--border); position:relative; flex:none; transition:.2s; }
+  .sw2::after { content:""; position:absolute; top:2.5px; left:2.5px; width:22px; height:22px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.3); transition:.2s; }
+  .sw2.on { background:var(--teal); }
+  .sw2.on::after { left:19.5px; }
+  .field { padding:12px 14px; }
+  .field + .field { border-top:1px solid var(--hair); }
+  .field label { font-size:11px; font-weight:600; letter-spacing:.4px; text-transform:uppercase; color:var(--ink3); }
+  .field .in { margin-top:6px; font-size:14.5px; color:var(--ink); }
+  .field .in.ph { color:var(--ink3); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; }
+  .st { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:500; padding:6px 11px; border-radius:100px; }
+  .st svg{ width:13px; height:13px; }
+  .st-ok { background:var(--tint-teal); color:var(--teal); } .st-ok svg{ stroke:var(--teal); }
+  .st-warn { background:var(--tint-coral); color:var(--coral); } .st-warn svg{ stroke:var(--coral); }
+  .st-info { background:var(--tint-blue); color:var(--primary); } .st-info svg{ stroke:var(--primary); }
+  .result { background:var(--card2); border:1px solid var(--border); border-radius:12px; padding:11px 13px; font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:11.5px; color:var(--ink2); line-height:1.6; white-space:pre-wrap; }
+  .result .k{ color:var(--primary); } .result .s{ color:var(--teal); }
+  .banner { display:flex; gap:11px; align-items:flex-start; background:var(--tint-blue); border-radius:14px; padding:13px 14px; }
+  .banner .ic{ background:rgba(46,99,246,.14); } body.dark .banner .ic{ background:rgba(90,134,255,.18); }
+  .banner .bt{ font-size:13.5px; font-weight:600; color:var(--primary); } body.dark .banner .bt{ color:#9DB8FF; }
+  .banner .bs{ font-size:12px; color:var(--ink2); margin-top:2px; line-height:1.45; }
+  .banner.ok { background:var(--tint-teal); }
+  .banner.ok .ic{ background:rgba(18,160,110,.14); } body.dark .banner.ok .ic{ background:rgba(53,199,154,.18); }
+  .banner.ok .bt{ color:var(--teal); }
+  .hero { margin:2px 16px 14px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:15px 16px; box-shadow:var(--card-shadow); }
+  .hero .hl{ display:flex; align-items:center; gap:8px; }
+  .hero .dot{ width:8px; height:8px; border-radius:50%; background:var(--teal); box-shadow:0 0 0 4px var(--tint-teal); }
+  .hero .st1{ font-size:13px; font-weight:600; color:var(--ink); }
+  .hero .st2{ font-size:12px; color:var(--ink2); margin-top:7px; line-height:1.5; }
+  .ev { display:flex; gap:11px; padding:11px 14px; }
+  .ev + .ev{ border-top:1px solid var(--hair); }
+  .ev .stripe{ width:3px; border-radius:3px; flex:none; }
+  .ev .en{ font-size:13px; font-weight:600; color:var(--ink); }
+  .ev .ep{ font-size:11.5px; color:var(--ink2); margin-top:2px; font-family:ui-monospace,Menlo,monospace; }
+  .ev .tm{ font-size:11px; color:var(--ink3); font-variant-numeric:tabular-nums; flex:none; }
+  .ev-h{ display:flex; align-items:center; justify-content:space-between; padding:0 6px 2px; }
+  .ev-h .cnt{ font-size:12px; color:var(--ink2); }
+  .clr{ display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:500; color:var(--danger); }
+  .clr svg{ width:14px; height:14px; stroke:var(--danger); }
+  .art { padding:12px 14px; }
+  .art + .art{ border-top:1px solid var(--hair); }
+  .art .at{ font-size:14px; font-weight:500; color:var(--ink); }
+  .art .ac{ display:inline-block; margin-top:6px; font-size:11px; font-weight:500; color:var(--teal); background:var(--tint-teal); padding:3px 9px; border-radius:100px; }
+  .callnow { display:flex; align-items:center; gap:13px; padding:14px; }
+  .pulse { width:42px; height:42px; border-radius:50%; background:var(--tint-teal); display:flex; align-items:center; justify-content:center; flex:none; }
+  .pulse svg{ width:21px; height:21px; stroke:var(--teal); }
+  .hint { font-size:12px; color:var(--ink2); padding:0 6px; line-height:1.45; }
+  .foot { text-align:center; color:var(--board-ink2); font-size:12.5px; margin-top:52px; letter-spacing:.2px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3.5 5 14h6l-1 6.5L18 10h-6z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.3"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.4" r="3.2"/><path d="M5.5 19.5c0-3.4 2.9-5.5 6.5-5.5s6.5 2.1 6.5 5.5"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14v9.5h-8.5L7 19v-3.5H5z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.2 4.5h3l1.3 3.8-2 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-2 3.8 1.3v3a1.8 1.8 0 0 1-2 1.8A15.5 15.5 0 0 1 4.4 6.5a1.8 1.8 0 0 1 1.8-2z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 5h9.5a2 2 0 0 1 2 2v12H7.5a2 2 0 0 0-2 2z"/><path d="M17 19H7.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9.5a5 5 0 0 1 10 0c0 4 1.8 4.8 1.8 4.8H5.2S7 13.5 7 9.5z"/><path d="M10.2 19.2a1.9 1.9 0 0 0 3.6 0"/></symbol>
+  <symbol id="i-act" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3.5l2.2-6 4 12 2.2-6H20"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="4.5" width="6.4" height="6.4" rx="1.6"/><rect x="13.1" y="4.5" width="6.4" height="6.4" rx="1.6"/><rect x="4.5" y="13.1" width="6.4" height="6.4" rx="1.6"/><rect x="13.1" y="13.1" width="6.4" height="6.4" rx="1.6"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.8"/><path d="M9.8 9.6a2.3 2.3 0 1 1 3.2 2.6c-.8.4-1 .9-1 1.8"/><circle cx="12" cy="16.6" r=".4" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 6.5 15 12l-5.5 5.5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 6.5 9 12l5.5 5.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4L18.5 7.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.5v13M5.5 12h13"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.2"/><path d="M19 19l-3.4-3.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.8"/><path d="M4.2 12h15.6"/><path d="M12 4.2c2.6 2.6 2.6 13 0 15.6M12 4.2c-2.6 2.6-2.6 13 0 15.6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8.5" cy="15.5" r="3"/><path d="M10.6 13.4 19 5M15.8 8.2l2 2M13 11l2 2"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.6"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2M5.9 5.9l1.4 1.4M16.7 16.7l1.4 1.4M18.1 5.9l-1.4 1.4M7.3 16.7l-1.4 1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 13a7.5 7.5 0 1 1-8.5-8.5A6 6 0 0 0 19.5 13z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.8"/><path d="M12 4.5v2M12 17.5v2M5.5 8.2l1.7 1M16.8 14.8l1.7 1M5.5 15.8l1.7-1M16.8 9.2l1.7-1"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4.5h7l3.5 3.5v11.5H7z"/><path d="M14 4.5V8h3.5M9.5 12h5M9.5 15.5h5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5c2.6-2.1 5.3-3 8-3s5.4.9 8 3M6.8 12.8c1.7-1.3 3.5-1.9 5.2-1.9s3.5.6 5.2 1.9M9.5 16c.9-.6 1.7-.9 2.5-.9s1.6.3 2.5.9"/><circle cx="12" cy="18.6" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="7.8"/><path d="M12 8v4.3l2.8 1.7"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L11 8"/><path d="M14 10a3.5 3.5 0 0 0-5 0L6.5 12.5a3.5 3.5 0 0 0 5 5L13 16"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l6.5 2.5v5c0 4.2-2.8 7.3-6.5 8.5C8.3 18.3 5.5 15.2 5.5 11V6z"/><path d="M9.3 12l1.9 1.9 3.5-3.7"/></symbol>
+  <symbol id="i-nav" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h9"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 5v3.2h3.2M12 8v4.3l2.6 1.6"/></symbol>
+</svg>
+
+<div class="wrap">
+  <div class="top">
+    <div class="brand">
+      <span class="brand-mark"><svg viewBox="0 0 24 24"><use href="#i-msg"/></svg></span>
+      <div>
+        <h1>Mobilisten Sample App</h1>
+        <p>Unified design system &middot; reference mockups v3 &mdash; full synced API surface</p>
+      </div>
+    </div>
+    <div class="toggle" id="tg">
+      <button class="on" data-m="light"><svg viewBox="0 0 24 24"><use href="#i-sun"/></svg>Light</button>
+      <button data-m="dark"><svg viewBox="0 0 24 24"><use href="#i-moon"/></svg>Dark</button>
+    </div>
+  </div>
+
+  <p class="lede">Updated to expose <b>every public API/class of the synced SDK</b> — RN, Android, Flutter, Cordova, iOS SwiftUI &amp; UIKit. v3 adds depth the earlier mockups lacked: the <b>present(PresentOptions) screen builder</b>, <b>SalesIQConfiguration</b> auth &amp; fonts, <b>theme source, refreshData, timeouts, URI scheme, updateConfiguration</b>, the full <b>Chat</b> &amp; <b>Calls</b> component/control sets, and the complete <b>Knowledge Base</b> resource APIs. Init &amp; push stay automatic (status-only).</p>
+  <div class="newnote"><span class="newpill">NEW IN v3</span> Sections marked <span style="color:var(--coral);font-weight:600">NEW</span> are the APIs added since v2.1 to reach 100% coverage.</div>
+
+  <div class="grid">
+
+    <!-- 01 HOME -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 01</div><h3>Home</h3><p>Dashboard for every module. The SDK initializes automatically at launch — the hero reflects it.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar home"><div><h2>Mobilisten</h2><div class="sub">SalesIQ SDK showcase</div></div><span class="ic tb" style="width:38px;height:38px"><svg viewBox="0 0 24 24" style="width:20px;height:20px"><use href="#i-gear"/></svg></span></div>
+        <div class="hero">
+          <div class="hl"><span class="dot"></span><span class="st1">SDK initialized at launch</span></div>
+          <div class="st2">Brand online &middot; chat &amp; calls available &middot; 3 unread</div>
+        </div>
+        <div class="body" style="padding-top:0; gap:13px">
+          <div class="sec"><div class="sec-h">Engage</div><div class="card">
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-msg"/></svg></span><div class="rt"><div class="ti">Chat</div><div class="su">Start &amp; manage conversations</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><div class="rt"><div class="ti">Calls</div><div class="su">Voice calls &amp; history</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg></span><div class="rt"><div class="ti">Launcher</div><div class="su">Visibility &amp; position</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Audience &amp; content</div><div class="card">
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div class="rt"><div class="ti">Visitor</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></span><div class="rt"><div class="ti">Knowledge base</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span><div class="rt"><div class="ti">Homepage &amp; help center</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">System</div><div class="card">
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span><div class="rt"><div class="ti">Core &amp; configuration</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-bell"/></svg></span><div class="rt"><div class="ti">Notifications</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-act"/></svg></span><div class="rt"><div class="ti">Events console</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 02 CORE & CONFIG (heavily enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 02</div><h3>Core &amp; Configuration</h3><p>Now the deepest screen: present() builder, config auth/fonts, theme source, refresh data, timeouts, URI scheme, config flags, full status.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Core &amp; Config</h2><div class="sub">Configuration, navigation &amp; status</div></div>
+        <div class="body">
+          <div class="banner ok"><span class="ic"><svg viewBox="0 0 24 24" style="stroke:var(--teal)"><use href="#i-check"/></svg></span><div><div class="bt">Initialized at app launch</div><div class="bs">Automatic with your stored keys — no manual init.</div></div></div>
+          <div class="sec"><div class="sec-h">Status</div><div class="card"><div style="padding:14px"><div class="chips">
+            <span class="st st-ok"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>Brand online</span>
+            <span class="st st-info">Chat available</span>
+            <span class="st st-info">Mode: chat + call</span>
+            <span class="st st-warn">3 unread</span>
+            <span class="st st-info">Single-chat: off</span>
+          </div></div></div></div>
+
+          <div class="sec"><div class="sec-h"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--coral)"><use href="#i-nav"/></svg>Present a screen <span class="np">NEW</span></div><div class="card">
+            <div style="padding:12px 14px 4px"><div class="seg sm"><div class="on">Conversation</div><div>Knowledge base</div></div></div>
+            <div class="row"><div class="rt"><div class="ti">Session type</div><div class="su">SIQConversationScreen</div></div><span class="val">Chat</span></div>
+            <div class="row"><div class="rt"><div class="ti">Session behavior</div></div><span class="val">Continue / new</span><svg class="chev" style="margin-left:6px" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">List</div><div class="su">withList(type, filter)</div></div><span class="val">All &middot; ongoing</span></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:9px"><svg viewBox="0 0 24 24"><use href="#i-nav"/></svg>present(PresentOptions)</button>
+          <button class="btn btn-sec">Dismiss UI</button></div>
+
+          <div class="sec"><div class="sec-h">Configuration</div><div class="card">
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg></span><div class="rt"><div class="ti">Language</div></div><span class="val">English</span><svg class="chev" style="margin-left:6px" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">Department</div><div class="su">Route new chats</div></div><span class="val">Support</span></div>
+            <div class="field"><label>Operator email <span style="color:var(--coral)">&middot; NEW</span></label><div class="in ph">agent@brand.com</div></div>
+            <div class="field"><label>Page title</label><div class="in">Checkout screen</div></div>
+            <div class="field"><label>Session ID</label><div class="in ph">Optional identifier</div></div>
+          </div></div>
+
+          <div class="sec"><div class="sec-h"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--coral)"><use href="#i-shield"/></svg>Configuration builder <span class="np">NEW</span></div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Auth mode</div><div class="su">SalesIQConfiguration.auth</div></div><span class="val">User ID</span><svg class="chev" style="margin-left:6px" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div style="padding:0 14px 12px"><div class="seg sm"><div>Guest</div><div class="on">User ID</div></div></div>
+            <div class="field" style="border-top:1px solid var(--hair)"><label>User ID</label><div class="in ph">Provide for registered visitor</div></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></span><div class="rt"><div class="ti">Custom fonts</div><div class="su">regular &middot; medium</div></div><span class="sw2 on"></span></div>
+          </div><div class="hint">Applied at the automatic init call.</div></div>
+
+          <div class="sec"><div class="sec-h"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--coral)"><use href="#i-gear"/></svg>Advanced <span class="np">NEW</span></div><div class="card">
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-sun"/></svg></span><div class="rt"><div class="ti">Theme source</div><div class="su">setThemeSource</div></div><span class="val">Portal</span></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-act"/></svg></span><div class="rt"><div class="ti">Refresh data</div><div class="su">display / secret fields</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-clock"/></svg></span><div class="rt"><div class="ti">Timeout</div><div class="su">secret / card / display</div></div><span class="val">30 s</span></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg></span><div class="rt"><div class="ti">URI scheme</div><div class="su">setUriScheme</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+
+          <div class="sec"><div class="sec-h">Configuration flags <span class="np">NEW</span></div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Neutral rating disabled</div></div><span class="sw2"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Track storage space</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">End session in in-app</div></div><span class="sw2"></span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h"><svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:var(--coral)"><use href="#i-act"/></svg>Conversation data provider <span class="np">NEW</span></div><div class="card">
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-act"/></svg></span><div class="rt"><div class="ti">Register data provider</div><div class="su">setDataProvider</div></div><span class="sw2 on"></span></div>
+            <div class="field"><label>Display fields</label><div class="in ph">{ "order_id": "A-1024" }</div></div>
+            <div class="field"><label>Secret fields</label><div class="in ph">{ "auth_token": "•••" }</div></div>
+          </div><div class="hint">The SDK calls this to fetch display / secret fields; refreshData(…) triggers it, and each request is logged to the Events console. iOS uses ZohoSalesIQConversationDelegate. (Not on RN — handled separately.)</div></div>
+          <div class="sec"><div class="sec-h">Response</div><div class="result"><span class="k">isSDKEnabled</span>: <span class="s">true</span>,
+<span class="k">communicationMode</span>: <span class="s">"chat_and_call"</span></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 03 LAUNCHER -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 03</div><h3>Launcher</h3><p>Visibility, position, behavior — plus minimum press duration.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Launcher</h2><div class="sub">How and where the launcher appears</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Visibility mode</div>
+            <div class="seg"><div class="on">Always</div><div>Active chat</div><div>Never</div></div>
+            <p class="hint">Shown at all times, even without an active conversation.</p>
+          </div>
+          <div class="sec"><div class="sec-h">Behavior</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Drag to dismiss</div><div class="su">Swipe the launcher away</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Operator image</div><div class="su">Show agent photo in launcher</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Custom launcher</div><div class="su">Use your own trigger view</div></div><span class="sw2"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Min press duration <span style="color:var(--coral)">&middot; NEW</span></div><div class="su">Long-press threshold</div></div><span class="val">250 ms</span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Position &middot; Android</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Horizontal</div></div><span class="val">Right</span></div>
+            <div class="row"><div class="rt"><div class="ti">Vertical</div></div><span class="val">Bottom</span></div>
+          </div></div>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-target"/></svg>Apply launcher settings</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 04 VISITOR (enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 04</div><h3>Visitor</h3><p>updateProfile, plus register / unregister and a custom action.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Visitor</h2><div class="sub">Profile, custom info, and registration</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Profile</div><div class="card">
+            <div style="display:flex; border-bottom:1px solid var(--hair)">
+              <div class="field" style="flex:1; border-right:1px solid var(--hair)"><label>First name</label><div class="in">Jordan</div></div>
+              <div class="field" style="flex:1; border-top:0"><label>Last name</label><div class="in">Rivera</div></div>
+            </div>
+            <div class="row" style="border-top:0"><div class="rt"><div class="ti">Salutation</div></div><span class="val">Mr</span><svg class="chev" style="margin-left:6px" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="field"><label>Email</label><div class="in">jordan@acme.com</div></div>
+            <div class="field"><label>Phone</label><div class="in ph">+1 (555) 000-0000</div></div>
+            <div class="field"><label>User ID</label><div class="in ph">Unique visitor identifier</div></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Custom info</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Plan</div><div class="su">Enterprise</div></div></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><div class="rt"><div class="ti" style="color:var(--primary)">Add key / value</div></div></div>
+          </div></div>
+          <button class="btn btn-primary">Update profile</button>
+          <div class="sec"><div class="sec-h">Registration</div><div class="card">
+            <div class="field"><label>Visitor ID</label><div class="in ph">Unique registered-visitor id</div></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span><div class="rt"><div class="ti">Perform custom action</div><div class="su">optionally open the chat window</div></div><span class="sw2"></span></div>
+          </div></div>
+          <div class="btn-row"><button class="btn btn-sec">Register visitor</button><button class="btn btn-sec">Unregister</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 05 CHAT (enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 05</div><h3>Chat</h3><p>Start / trigger, open, end, titles, waiting time, feedback, actions, attributes, component visibility.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Chat</h2><div class="sub">Conversations &amp; window components</div></div>
+        <div class="body">
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-msg"/></svg>Start a conversation</button>
+          <button class="btn btn-sec"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg>Orders demo &mdash; a chat per order</button>
+          <div class="hint">customChatId maps a chat to a business entity (order / ticket). See the Orders showcase &rarr;</div>
+          <div class="sec"><div class="sec-h">New chat</div><div class="card">
+            <div class="field"><label>Question</label><div class="in ph">How can we help?</div></div>
+            <div class="row"><div class="rt"><div class="ti">Department</div></div><span class="val">Support</span><svg class="chev" style="margin-left:6px" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">Start with trigger <span style="color:var(--coral)">&middot; NEW</span></div><div class="su">custom action name</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">Conversation attributes <span style="color:var(--coral)">&middot; NEW</span></div><div class="su">name, dept, info</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Manage <span class="np">NEW</span></div><div class="card">
+            <div class="field"><label>Chat ID</label><div class="in ph">Paste a conversation ID</div></div>
+            <div class="row"><div class="rt"><div class="ti" style="color:var(--primary)">Open by ID</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">Get chats</div><div class="su">filter: open / closed / all</div></div><span class="val">All</span></div>
+            <div class="row"><div class="rt"><div class="ti" style="color:var(--danger)">End chat</div></div></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Behavior <span class="np">NEW</span></div><div class="card">
+            <div class="field"><label>Online / offline title</label><div class="in ph">We're here &middot; Leave a message</div></div>
+            <div class="row"><div class="rt"><div class="ti">Waiting time</div></div><span class="val">30 s</span></div>
+            <div class="row"><div class="rt"><div class="ti">Hide queue time</div></div><span class="sw2"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Show feedback after skip</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Chat actions</div><div class="su">register &middot; timeout</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Visible components</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Operator image</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Rating</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Feedback</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">File sharing</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Pre-chat form</div></div><span class="sw2"></span></div>
+          </div><div class="hint">Full ChatComponent set — 19 toggles.</div></div>
+          <div class="sec"><div class="sec-h">Operator image <span class="np">NEW</span></div><div class="card">
+            <div class="field"><label>Attender ID</label><div class="in ph">operator id</div></div>
+            <div class="row"><span class="ic tt" style="border-radius:50%"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div class="rt"><div class="ti">Fetched avatar</div><div class="su">fetchAttenderImage</div></div><span class="val" style="color:var(--primary)">Fetch</span></div>
+          </div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 06 CALLS (enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 06</div><h3>Calls</h3><p>Active call, view mode, titles, component visibility, reply messages, history.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Calls</h2><div class="sub">Voice calls with your operators</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Active call</div><div class="card">
+            <div class="callnow"><span class="pulse"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><div class="rt"><div class="ti">Support line</div><div class="su">Connected &middot; 02:14</div></div><span class="st st-ok">Live</span></div>
+            <div style="padding:0 14px 13px"><div class="seg"><div class="on">Full screen</div><div>Floating</div></div></div>
+          </div></div>
+          <div class="btn-row"><button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg>Start call</button><button class="btn btn-danger">End</button></div>
+          <div class="sec"><div class="sec-h">Configuration <span class="np">NEW</span></div><div class="card">
+            <div class="field"><label>Online / offline title</label><div class="in ph">On a call &middot; Call back</div></div>
+            <div class="row"><div class="rt"><div class="ti">Reply messages &middot; Android</div><div class="su">quick decline replies</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Visible components <span class="np">NEW</span></div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Operator name</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Operator image</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Pre-chat form</div></div><span class="sw2"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Queue position</div></div><span class="sw2 on"></span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Recent calls</div><div class="card">
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><div class="rt"><div class="ti">Billing desk</div><div class="su">Yesterday &middot; 6 min</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tr2"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><div class="rt"><div class="ti">Support line</div><div class="su">Mon &middot; missed</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 07 KB (enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 07</div><h3>Knowledge Base</h3><p>Search, resources (paged), single resource, departments, categorize, combine, recently-viewed.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Knowledge Base</h2><div class="sub">Articles, categories, and departments</div></div>
+        <div class="body">
+          <div class="card" style="border-radius:13px"><div class="row" style="padding:11px 13px"><svg class="chev" viewBox="0 0 24 24" style="stroke:var(--ink3)"><use href="#i-search"/></svg><div class="rt"><div class="ti" style="color:var(--ink3);font-weight:400">Search articles</div></div></div></div>
+          <div class="sec"><div class="sec-h">Visibility</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Show knowledge base</div><div class="su">isEnabled &middot; setVisibility</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Group by category</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Combine departments <span style="color:var(--coral)">&middot; NEW</span></div></div><span class="sw2"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Recently-viewed count <span style="color:var(--coral)">&middot; NEW</span></div></div><span class="val">5</span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Fetch <span class="np">NEW</span></div><div class="card">
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></span><div class="rt"><div class="ti">Resources</div><div class="su">dept / category / page</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span><div class="rt"><div class="ti">Categories</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div class="rt"><div class="ti">Resource departments</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></span><div class="rt"><div class="ti">Single resource</div><div class="su">+ language fallback</div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Recently viewed</div><div class="card">
+            <div class="art"><div class="at">Getting started with live chat</div><span class="ac">Onboarding</span></div>
+            <div class="art"><div class="at">Setting up push notifications</div><span class="ac">Configuration</span></div>
+          </div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 08 HOMEPAGE & HELP CENTER -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 08</div><h3>Homepage &amp; Help Center</h3><p>All six homepage widgets and the help center.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Homepage</h2><div class="sub">Widgets &amp; the help center</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Homepage</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">Enable homepage</div><div class="su">Show the SDK landing view</div></div><span class="sw2 on"></span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Widgets &middot; all 6</div><div class="card">
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-msg"/></svg></span><div class="rt"><div class="ti">Chat</div></div><span class="sw2 on"></span></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><div class="rt"><div class="ti">Call</div></div><span class="sw2 on"></span></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></span><div class="rt"><div class="ti">Articles</div></div><span class="sw2 on"></span></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-history"/></svg></span><div class="rt"><div class="ti">Previous conversations</div></div><span class="sw2"></span></div>
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span><div class="rt"><div class="ti">Image card</div></div><span class="sw2"></span></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-act"/></svg></span><div class="rt"><div class="ti">Video card</div></div><span class="sw2"></span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Help center</div><div class="card">
+            <div class="field"><label>Question</label><div class="in ph">Ask anything about the product</div></div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:9px"><svg viewBox="0 0 24 24"><use href="#i-help"/></svg>Ask help center</button></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 09 NOTIFICATIONS (enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 09</div><h3>Notifications</h3><p>Automatic push; status, action source, badge count, last payload.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Notifications</h2><div class="sub">Push status &amp; in-app alerts</div></div>
+        <div class="body">
+          <div class="banner ok"><span class="ic"><svg viewBox="0 0 24 24" style="stroke:var(--teal)"><use href="#i-bell"/></svg></span><div><div class="bt">Push connected</div><div class="bs">Registered automatically at startup by the messaging service.</div></div></div>
+          <div class="sec"><div class="sec-h">Preferences</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti">In-app notifications</div><div class="su">Show alerts inside the app</div></div><span class="sw2 on"></span></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-bell"/></svg></span><div class="rt"><div class="ti">Badge count <span style="color:var(--coral)">&middot; NEW</span></div><div class="su">getBadgeCount</div></div><span class="val">2</span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Action source</div><div class="seg"><div class="on">App</div><div>SDK</div></div>
+            <p class="hint">Who handles a tap on a chat notification.</p>
+          </div>
+          <div class="sec"><div class="sec-h">Last payload received</div><div class="result"><span class="k">type</span>: <span class="s">"chat_message"</span>,
+<span class="k">chatId</span>: <span class="s">"c_8f2a"</span>,
+<span class="k">handledBy</span>: <span class="s">"messaging service"</span></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 10 EVENTS -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 10</div><h3>Events Console</h3><p>Live feed of every SDK event — chat, calls, launcher, KB, notifications.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Events</h2><div class="sub">Real-time SDK event stream</div></div>
+        <div class="body">
+          <div class="ev-h"><span class="cnt"><b style="color:var(--ink)">14</b> events</span><span class="clr"><svg viewBox="0 0 24 24"><use href="#i-x"/></svg>Clear</span></div>
+          <div class="card">
+            <div class="ev"><span class="stripe" style="background:var(--teal)"></span><div class="rt"><div class="en">CALL_CONNECTED</div><div class="ep">{ callId: "v_3d1c" }</div></div><span class="tm">9:41:12</span></div>
+            <div class="ev"><span class="stripe" style="background:var(--teal)"></span><div class="rt"><div class="en">SUPPORT_OPENED</div><div class="ep">{ source: "launcher" }</div></div><span class="tm">9:41:07</span></div>
+            <div class="ev"><span class="stripe" style="background:var(--primary)"></span><div class="rt"><div class="en">CHAT_ATTENDED</div><div class="ep">{ chatId: "c_8f2a" }</div></div><span class="tm">9:40:55</span></div>
+            <div class="ev"><span class="stripe" style="background:var(--primary)"></span><div class="rt"><div class="en">CHAT_OPENED</div><div class="ep">{ chatId: "c_8f2a" }</div></div><span class="tm">9:40:51</span></div>
+            <div class="ev"><span class="stripe" style="background:var(--coral)"></span><div class="rt"><div class="en">OPERATORS_ONLINE</div><div class="ep">{ count: 4 }</div></div><span class="tm">9:40:12</span></div>
+            <div class="ev"><span class="stripe" style="background:var(--teal)"></span><div class="rt"><div class="en">RESOURCE_OPENED</div><div class="ep">{ type: "article" }</div></div><span class="tm">9:39:47</span></div>
+            <div class="ev"><span class="stripe" style="background:var(--coral)"></span><div class="rt"><div class="en">NOTIFICATION_CLICKED</div><div class="ep">{ id: "n_21" }</div></div><span class="tm">9:38:30</span></div>
+          </div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- 11 SETTINGS (enriched) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SCREEN 11</div><h3>Settings</h3><p>Theme, language, credentials, and the debug logger (with iOS log file tools).</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Home</div><h2>Settings</h2><div class="sub">Appearance, credentials, and developer tools</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Appearance</div><div class="seg"><div>Light</div><div>Dark</div><div class="on">System</div></div></div>
+          <div class="sec"><div class="sec-h">Preferences</div><div class="card">
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg></span><div class="rt"><div class="ti">Language</div></div><span class="val">English</span><svg class="chev" style="margin-left:6px" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Credentials</div><div class="card">
+            <div class="field"><label>App key</label><div class="in ph">&lt;YOUR_APP_KEY&gt;</div></div>
+            <div class="field"><label>Access key</label><div class="in ph">&lt;YOUR_ACCESS_KEY&gt;</div></div>
+            <div class="row"><span class="ic tr2"><svg viewBox="0 0 24 24"><use href="#i-key"/></svg></span><div class="rt"><div class="ti">Keys required</div><div class="su">Add keys — SDK inits on next launch</div></div></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Developer</div><div class="card">
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-doc"/></svg></span><div class="rt"><div class="ti">Debug logs</div><div class="su">Logger.setEnabled</div></div><span class="sw2 on"></span></div>
+            <div class="row"><div class="rt"><div class="ti">Write log entry <span style="color:var(--coral)">&middot; NEW &middot; iOS</span></div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">Log file path / clear <span style="color:var(--coral)">&middot; NEW &middot; iOS</span></div></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">SDK version</div></div><span class="val">RN 0.77 &middot; SDK 9.x</span></div>
+          </div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL A — Chat detail (from Get chats) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from Chat › Get chats</div><h3>Chat detail</h3><p>Opens when you tap a row in the fetched chats list.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Chat</div><h2>Conversation</h2><div class="sub">chatId &middot; c_8f2a</div></div>
+        <div class="body">
+          <div class="chips" style="padding:0 2px"><span class="st st-ok"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>Connected</span><span class="st st-warn">2 unread</span><span class="st st-info">Rating 4/5</span></div>
+          <div class="sec"><div class="sec-h">Details</div><div class="card">
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div class="rt"><div class="ti">Maya Rivera</div><div class="su">maya@brand.com</div></div></div>
+            <div class="row"><div class="rt"><div class="ti">Department</div></div><span class="val">Support</span></div>
+            <div class="field"><label>Question</label><div class="in">Refund on order #4821</div></div>
+            <div class="field"><label>Last message</label><div class="in">Sure — I can help with that.</div></div>
+          </div></div>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-msg"/></svg>Open chat</button>
+          <button class="btn btn-danger">End chat</button>
+          <div class="hint">Open = openChatWithID(id) &middot; End = endChat(id).</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL B — Call detail (from Recent calls) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from Calls › Recent</div><h3>Call detail</h3><p>Opens when you tap a call in the getList history.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Calls</div><h2>Call</h2><div class="sub">callId &middot; v_3d1c</div></div>
+        <div class="body">
+          <div class="chips" style="padding:0 2px"><span class="st st-warn">Missed</span><span class="st st-info">Incoming</span></div>
+          <div class="sec"><div class="sec-h">Details</div><div class="card">
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg></span><div class="rt"><div class="ti">Support line</div><div class="su">Operator: Alex Kim</div></div></div>
+            <div class="row"><div class="rt"><div class="ti">Department</div></div><span class="val">Support</span></div>
+            <div class="row"><div class="rt"><div class="ti">Started</div></div><span class="val">Mon 9:38</span></div>
+            <div class="row"><div class="rt"><div class="ti">Duration</div></div><span class="val">—</span></div>
+          </div></div>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-phone"/></svg>Open conversation</button>
+          <div class="hint">present(SIQConversationScreen.withId(id, sessionType: call)).</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL C — Resource detail (from Resources / getSingleResource) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from KB › Resources</div><h3>Resource detail</h3><p>Tapping a resource calls KnowledgeBase.open (SDK's own article viewer). "View details" shows this getSingleResource card.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Knowledge base</div><h2>Article</h2><div class="sub">Setting up push notifications</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Overview</div><div class="card">
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg></span><div class="rt"><div class="ti">Setting up push notifications</div><span class="ac" style="display:inline-block;margin-top:5px">Configuration</span></div></div>
+            <div class="row"><span class="ic tt"><svg viewBox="0 0 24 24"><use href="#i-user"/></svg></span><div class="rt"><div class="ti">Priya Nair</div><div class="su">Updated 3 days ago</div></div></div>
+            <div class="row"><div class="rt"><div class="ti">Stats</div></div><span class="val">128 liked &middot; 3.4k viewed</span></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Content</div><div class="card"><div style="padding:13px 14px;font-size:13px;color:var(--ink2);line-height:1.6">Register the device token at startup, then handle the SalesIQ payload in your messaging service. This article walks through FCM and APNs setup…</div></div></div>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-book"/></svg>Open in SDK viewer</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL D — Category drill-in (from Categories) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from KB › Categories / Departments</div><h3>Category / department drill-in</h3><p>Tapping a category or resource-department lists its resources (getResources filtered).</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Knowledge base</div><h2>Configuration</h2><div class="sub">8 articles in this category</div></div>
+        <div class="body">
+          <div class="card">
+            <div class="art"><div class="at">Setting up push notifications</div><span class="ac">Configuration</span></div>
+            <div class="art"><div class="at">Configuring departments</div><span class="ac">Configuration</span></div>
+            <div class="art"><div class="at">Theme &amp; branding options</div><span class="ac">Configuration</span></div>
+            <div class="art"><div class="at">Visitor identity</div><span class="ac">Configuration</span></div>
+          </div>
+          <div class="hint">Rows tap through to Resource detail (Detail C).</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL E — Departments picker (from getDepartments) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from getDepartments</div><h3>Department picker</h3><p>getDepartments feeds a picker — tap selects (setDepartment), no drill-in.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Core</div><h2>Department</h2><div class="sub">Route new chats to…</div></div>
+        <div class="body">
+          <div class="card">
+            <div class="row"><div class="rt"><div class="ti">Support</div><div class="su">Online</div></div><svg class="chev" viewBox="0 0 24 24" style="stroke:var(--primary)"><use href="#i-check"/></svg></div>
+            <div class="row"><div class="rt"><div class="ti">Sales</div><div class="su">Online</div></div></div>
+            <div class="row"><div class="rt"><div class="ti">Billing</div><div class="su">Offline</div></div></div>
+          </div>
+          <div class="hint">Same pattern for Chat's department field and Calls departments.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL F — Event detail (from Events console) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from Events console</div><h3>Event detail</h3><p>Tapping an event expands its full payload.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Events</div><h2>CHAT_ATTENDED</h2><div class="sub">Chat listener &middot; 9:40:55</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Payload</div><div class="result"><span class="k">event</span>: <span class="s">"CHAT_ATTENDED"</span>,
+<span class="k">chatId</span>: <span class="s">"c_8f2a"</span>,
+<span class="k">attenderName</span>: <span class="s">"Maya Rivera"</span>,
+<span class="k">attenderEmail</span>: <span class="s">"maya@brand.com"</span>,
+<span class="k">department</span>: <span class="s">"Support"</span>,
+<span class="k">isBotAttender</span>: <span class="s">false</span></div></div>
+          <button class="btn btn-sec">Copy payload</button>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- SHOWCASE — Orders (customChatId business case) -->
+    <div class="cell">
+      <div class="cap"><div class="n">SHOWCASE &middot; customChatId</div><h3>Orders (business case)</h3><p>Reached from Chat. Each order maps to its own conversation via customChatId — start a chat scoped to an order, or tap an order's FAQ to open that chat pre-filled.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Chat</div><h2>Your orders</h2><div class="sub">A conversation per order</div></div>
+        <div class="body">
+          <div class="hint" style="padding:0 4px 2px">Demonstrates customChatId — the SDK opens (or resumes) the chat mapped to each order id.</div>
+          <div class="sec"><div class="card">
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span><div class="rt"><div class="ti">Order #A-1024</div><div class="su">Delivered &middot; $129.00</div></div><span class="st st-ok">Delivered</span></div>
+            <div class="row"><div class="rt"><div class="ti" style="font-weight:400;font-size:13.5px">Where is my package?</div></div><span class="ic tb" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-msg"/></svg></span></div>
+            <div class="row"><div class="rt"><div class="ti" style="font-weight:400;font-size:13.5px">Start a return</div></div><span class="ic tb" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-msg"/></svg></span></div>
+            <div style="padding:10px 12px 12px"><button class="btn btn-primary" style="padding:11px"><svg viewBox="0 0 24 24"><use href="#i-msg"/></svg>Chat about this order</button></div>
+          </div></div>
+          <div class="sec"><div class="card">
+            <div class="row"><span class="ic tc"><svg viewBox="0 0 24 24"><use href="#i-grid"/></svg></span><div class="rt"><div class="ti">Order #A-1057</div><div class="su">Shipped &middot; $58.00</div></div><span class="st st-info">Shipped</span></div>
+            <div class="row"><div class="rt"><div class="ti" style="font-weight:400;font-size:13.5px">Change delivery address?</div></div><span class="ic tb" style="width:30px;height:30px"><svg viewBox="0 0 24 24" style="width:17px;height:17px"><use href="#i-msg"/></svg></span></div>
+            <div style="padding:10px 12px 12px"><button class="btn btn-sec" style="padding:11px">Chat about this order</button></div>
+          </div></div>
+          <div class="hint">Chat icon on an FAQ &rarr; Chat.start(question = FAQ, customChatId = order id). "Chat about this order" &rarr; Chat.startWithTrigger(customChatId = order id) — no question needed.</div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL G — Refresh data (from Core Advanced) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from Core › Advanced</div><h3>Refresh data</h3><p>Opens when you tap Refresh data.</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Core</div><h2>Refresh data</h2><div class="sub">refreshData(SalesIQData)</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Field type</div><div class="seg"><div class="on">Display fields</div><div>Secret fields</div></div></div>
+          <div class="sec"><div class="sec-h">Conversation</div><div class="card"><div class="field"><label>Conversation ID</label><div class="in ph">c_8f2a</div></div></div></div>
+          <div class="hint">Invokes the registered conversation data provider, then pushes the resolved fields to the server.</div>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-act"/></svg>Refresh</button>
+          <div class="sec"><div class="sec-h">Response</div><div class="result"><span class="k">success</span>: <span class="s">true</span></div></div>
+        </div>
+      </div></div>
+    </div>
+
+    <!-- DETAIL H — URI scheme builder (from Core Advanced) -->
+    <div class="cell">
+      <div class="cap"><div class="n">DETAIL &middot; from Core › Advanced</div><h3>URI scheme</h3><p>Opens when you tap URI scheme. Mirrors the native SalesIQUriScheme (scheme + hosts + path matchers).</p></div>
+      <div class="phone"><div class="screen">
+        <div class="status"><span class="t">9:41</span><div class="r"><svg viewBox="0 0 24 24"><use href="#i-wifi"/></svg><span class="bat"><i></i></span></div></div>
+        <div class="appbar"><div class="back"><svg viewBox="0 0 24 24"><use href="#i-back"/></svg>Core</div><h2>URI scheme</h2><div class="sub">setUriScheme(scheme, hosts, paths)</div></div>
+        <div class="body">
+          <div class="sec"><div class="sec-h">Scheme</div><div class="card"><div class="field"><label>Scheme</label><div class="in">myapp</div></div></div></div>
+          <div class="sec"><div class="sec-h">Hosts</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti" style="font-weight:400">example.com</div></div></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><div class="rt"><div class="ti" style="color:var(--primary)">Add host</div></div></div>
+          </div></div>
+          <div class="sec"><div class="sec-h">Path matchers</div><div class="card">
+            <div class="row"><div class="rt"><div class="ti" style="font-weight:400">/orders</div><div class="su">Prefix</div></div></div>
+            <div class="row"><div class="rt"><div class="ti" style="font-weight:400">/support/faq</div><div class="su">Exact</div></div></div>
+            <div class="row"><span class="ic tb"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></span><div class="rt"><div class="ti" style="color:var(--primary)">Add rule</div><div class="su">exact / prefix / suffix / pattern</div></div></div>
+          </div></div>
+          <button class="btn btn-primary"><svg viewBox="0 0 24 24"><use href="#i-link"/></svg>Apply URI scheme</button>
+        </div>
+      </div></div>
+    </div>
+
+  </div>
+
+  <div class="foot">11 primary screens + 9 detail / destination / showcase screens &middot; light &amp; dark &middot; 100% synced public-API coverage (incl. present builder, data provider, refreshData, URI scheme, fetchAttenderImage, and the customChatId Orders showcase) &mdash; the reference target for all six apps</div>
+</div>
+
+<script>
+  (function(){
+    var tg = document.getElementById('tg');
+    tg.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      document.body.classList.toggle('dark', b.dataset.m==='dark');
+      tg.querySelectorAll('button').forEach(function(x){ x.classList.toggle('on', x===b); });
+    });
+    if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+      document.querySelector('[data-m="dark"]').click();
+    }
+  })();
+</script>

@@ -1,4 +1,4 @@
-[![SupportedLanguages](https://img.shields.io/badge/Platforms-iOS%20%7C%20%20Android-green.svg)](https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-installation.html) [![Version](https://img.shields.io/badge/version-13.0.0--beta.1-blue.svg)](https://mobilisten.io/) [![Expo Compatible](https://img.shields.io/badge/Expo-Compatible-brightgreen.svg)](https://expo.dev)
+[![SupportedLanguages](https://img.shields.io/badge/Platforms-iOS%20%7C%20%20Android-green.svg)](https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-installation.html) [![Version](https://img.shields.io/badge/version-13.0.0-blue.svg)](https://mobilisten.io/) [![Expo Compatible](https://img.shields.io/badge/Expo-Compatible-brightgreen.svg)](https://expo.dev)
 
 # React Native module for SalesIQ Mobilisten SDK
 
@@ -91,21 +91,24 @@ Note: `mobilisten-core` must be linked mandatorily.
 
 1. Navigate to the `ios` folder in the project directory.
 
-2. Run the `pod repo update && pod install` command from the `ios` directory.
+2. Run the command for your app from the `ios` directory:
 
-For the RNZohoSalesIQ version below `10.0.0`:
+| Your app | Command | How the iOS SDK is linked | iOS SDK |
+| --- | --- | --- | --- |
+| React Native 0.88 or later, in Swift Package Manager mode | `npx react-native spm` | React Native links the SDK directly as a Swift package. | 11.2.1 |
+| React Native 0.75 or later, with CocoaPods | `pod install` | You run `pod install` as usual. The SalesIQ pods add the Swift package of the SDK to your project, through the `spm_dependency` helper of React Native. | 11.2.1 |
 
-1. Open your podfile.
+From version 13.0.0, the SDK supports Swift Package Manager. The CocoaPods registry
+[became read-only on December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) and accepts no new
+versions, so the `Mobilisten` and `MobilistenCalls` pods are deprecated, and iOS SDK 11.1.0 is the last
+release. The SDK needs React Native 0.75 or later.
 
-2. Add the "/ios" to the path for the RNZohoSalesIQ pod, as shown below.
+Xcode downloads the native iOS SDK from GitHub when it builds your app, so the build machine needs access
+to `github.com`.
 
-```ruby
-pod 'RNZohoSalesIQ', :path => '../node_modules/@react-native-zohosalesiq/mobilisten/ios'
-```
-
-3. Run `pod install` after saving the changes made to the Podfile.
-
-> **Note:** If you're updating from the SDK versions below `10.0.0` to above, remove the above path in your `Podfile` and run the `pod install` in the iOS folder.
+> **Note:** Do not add a `pod 'Mobilisten'`, `pod 'MobilistenCalls'` or `pod 'RNZohoSalesIQ'` entry to your
+> `Podfile`. Autolinking adds what the SDK needs. If your `Podfile` has such an entry from an earlier version,
+> remove it and run `pod install` again.
 
 #### Installation steps for Android
 

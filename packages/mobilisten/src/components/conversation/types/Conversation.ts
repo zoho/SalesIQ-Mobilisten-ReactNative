@@ -4,37 +4,36 @@ import {
 } from '@react-native-zohosalesiq/mobilisten-core';
 import type { SalesIQChat } from '../../chat/types/SalesIQChat';
 
-/** A map of conversation field name to value, returned by the data provider's secret- and display-field callbacks. */
+/** An object of conversation field names and their values. The secret fields and display fields callbacks of the data provider return it. */
 export interface ConversationDelegateFields {
   [key: string]: any;
 }
 
 /**
- * Conversation Data Provider for handling secret and display fields
- * Similar to Flutter's SalesIQConversationDataProvider
- * Both methods are optional - if not provided, empty objects will be returned
+ * Provides the secret fields and display fields of a conversation.
+ * Both methods are optional. If you do not provide one, the SDK returns an empty object for it.
  */
 export interface SalesIQConversationDataProvider {
   /**
-   * Optional async callback to provide secret fields for a conversation
-   * @param chat - The chat/conversation object
-   * @returns Promise that resolves to secret fields object
+   * An optional async callback that returns the secret fields of a conversation.
+   * @param chat - The chat or conversation object.
+   * @returns A Promise that resolves to the secret fields object.
    */
   getSecretFields?: (chat: SalesIQChat) => Promise<ConversationDelegateFields>;
 
   /**
-   * Optional async callback to provide display fields for a conversation
-   * @param chat - The chat/conversation object
-   * @returns Promise that resolves to display fields object
+   * An optional async callback that returns the display fields of a conversation.
+   * @param chat - The chat or conversation object.
+   * @returns A Promise that resolves to the display fields object.
    */
   getDisplayFields?: (chat: SalesIQChat) => Promise<ConversationDelegateFields>;
 }
 
 export interface ZSIQConversationTypes {
-  /** Namespace for conversation-level operations — fetching departments, setting conversation attributes, and registering a data provider. */
+  /** Provides the APIs for conversations. With them, you can get departments, set conversation attributes, and register a data provider. */
   Conversation: {
     /**
-     * This API allows you to get a list of all the departments that have been associated with the brand in which Mobilisten is configured.
+     * Returns all the departments of the brand that the SDK is configured for.
      * @param callback
      * @returns
      * A promise that resolves to an array of SalesIQDepartment objects.
@@ -42,22 +41,22 @@ export interface ZSIQConversationTypes {
     getDepartments: () => Promise<SalesIQDepartment[]>;
 
     /**
-     * Sets custom attributes (name, additional info, display picture, departments) on the
-     * current conversation. Mirrors the native `Conversation.setAttributes`.
+     * Sets custom attributes, which are the name, more information, display picture, and departments, on the conversations that the visitor starts afterward.
+     * It matches the native `Conversation.setAttributes`.
      *
-     * @param attributes - The conversation attributes to apply.
-     * @returns A promise that resolves once the attributes have been applied.
+     * @param attributes - The conversation attributes to set.
+     * @returns A promise that resolves when the attributes are set.
      */
     setAttributes: (attributes: SalesIQConversationAttributes) => Promise<void>;
 
     /**
-     * Set the conversation data provider for handling secret and display fields
-     * Both methods are optional - if not provided, empty objects will be returned by default
-     * @param dataProvider - The data provider with optional getSecretFields and getDisplayFields callbacks
+     * Sets the conversation data provider, which provides the secret fields and display fields.
+     * Both methods are optional. If you do not provide one, the SDK returns an empty object for it by default.
+     * @param dataProvider - The data provider, with the optional getSecretFields and getDisplayFields callbacks.
      *
      * @example
      * ```typescript
-     * // Full implementation with both methods
+     * // A full implementation with both methods
      * ZohoSalesIQ.Conversation.setDataProvider({
      *   getSecretFields: async (chat) => ({
      *     "token": "secret_token_123",
@@ -69,10 +68,10 @@ export interface ZSIQConversationTypes {
      *   })
      * });
      *
-     * // Minimal - empty object (returns empty fields)
+     * // A minimal provider. The empty object returns empty fields.
      * ZohoSalesIQ.Conversation.setDataProvider({});
      *
-     * // Partial - only secret fields
+     * // A partial provider with only secret fields
      * ZohoSalesIQ.Conversation.setDataProvider({
      *   getSecretFields: async (chat) => ({
      *     "apiKey": "secret_key_123",

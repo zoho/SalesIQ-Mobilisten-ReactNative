@@ -1,57 +1,57 @@
 // ─── SIQVisitorContact ────────────────────────────────────────────────────────
 
 /**
- * Represents a visitor's phone contact with an optional country dialing code.
- * Mirrors `SIQVisitorContact` on iOS.
+ * Represents the phone number of a visitor, with an optional country calling code.
+ * It works like `SIQVisitorContact` on iOS.
  */
 export type SIQVisitorContact = {
-  /** Country dialing code, e.g. `"+1"`, `"+44"`. */
+  /** The country calling code, for example `"+1"` or `"+44"`. */
   code?: string;
-  /** Phone number. */
+  /** The phone number. */
   number?: string;
 };
 
 // ─── SIQVisitorLocation ───────────────────────────────────────────────────────
 
 /**
- * Represents a visitor's geographic location.
- * Mirrors `SIQVisitorLocation` on iOS.
+ * Represents the geographic location of a visitor.
+ * It works like `SIQVisitorLocation` on iOS.
  *
- * Latitude must be in range `[-90, 90]` and longitude in `[-180, 180]`.
- * If either value is out of range, both will be ignored by the SDK.
+ * The latitude must be in the range `[-90, 90]`, and the longitude in `[-180, 180]`.
+ * If either value is out of range, the SDK ignores both.
  */
 export type SIQVisitorLocation = {
-  /** ISO 3166-1 alpha-2 country code, e.g. `"US"`. */
+  /** The ISO 3166-1 alpha-2 country code, for example `"US"`. */
   countryCode?: string;
-  /** The location's latitude. */
+  /** The latitude of the location. */
   latitude?: number;
-  /** The location's longitude. */
+  /** The longitude of the location. */
   longitude?: number;
-  /** The city name. */
+  /** The name of the city. */
   city?: string;
-  /** The postal/ZIP code. */
+  /** The postal code or ZIP code. */
   zipCode?: string;
-  /** The state or province name. */
+  /** The name of the state or province. */
   state?: string;
-  /** The country name. */
+  /** The name of the country. */
   country?: string;
 };
 
 // ─── SIQSalutation ────────────────────────────────────────────────────────────
 
 /**
- * The salutation/title for a visitor, set on the `salutation` field of a {@link SalesIQVisitorProfile}.
+ * The salutation or title of a visitor. Set it on the `salutation` field of a {@link SalesIQVisitorProfile}.
  */
 export enum SIQSalutation {
-  /** "Mr" salutation. */
+  /** The "Mr" salutation. */
   Mr = 'mr',
-  /** "Ms" salutation. */
+  /** The "Ms" salutation. */
   Ms = 'ms',
-  /** "Mrs" salutation. */
+  /** The "Mrs" salutation. */
   Mrs = 'mrs',
-  /** "Dr" salutation. */
+  /** The "Dr" salutation. */
   Dr = 'dr',
-  /** "Prof" salutation. */
+  /** The "Prof" salutation. */
   Prof = 'prof',
   /** No salutation. */
   None = 'none',
@@ -60,8 +60,8 @@ export enum SIQSalutation {
 // ─── SalesIQVisitorProfile ────────────────────────────────────────────────────
 
 /**
- * A structured profile object used to update a visitor's information in SalesIQ.
- * Mirrors `SalesIQVisitorProfile` on iOS.
+ * A profile that updates the information of a visitor in SalesIQ.
+ * It works like `SalesIQVisitorProfile` on iOS.
  *
  * @example
  * ```ts
@@ -76,33 +76,33 @@ export enum SIQSalutation {
  * ```
  */
 export type SalesIQVisitorProfile = {
-  /** The visitor's salutation/title. */
+  /** The salutation or title of the visitor. */
   salutation?: SIQSalutation;
-  /** The visitor's first name. */
+  /** The first name of the visitor. */
   firstName?: string;
-  /** The visitor's last name. */
+  /** The last name of the visitor. */
   lastName?: string;
-  /** The visitor's email address. */
+  /** The email address of the visitor. */
   emailID?: string;
-  /** A unique identifier for the visitor. */
+  /** A unique ID for the visitor. */
   userID?: string;
-  /** The visitor's phone contact. */
+  /** The phone number of the visitor. */
   phone?: SIQVisitorContact;
-  /** The visitor's geographic location. */
+  /** The geographic location of the visitor. */
   location?: SIQVisitorLocation;
-  /** Additional key-value pairs to attach to the visitor profile. */
+  /** More key-value pairs to add to the visitor profile. */
   customInfo?: Record<string, string>;
 };
 
 // ─── ZSIQVisitorTypes interface ───────────────────────────────────────────────
 
 export interface ZSIQVisitorTypes {
-  /** Namespace for managing the current visitor — updating their profile and performing custom actions. */
+  /** Provides the APIs that manage the current visitor. With them, you can update the profile of the visitor and perform custom actions. */
   Visitor: {
     /**
-     * Updates the visitor's profile in SalesIQ.
+     * Updates the profile of the visitor in SalesIQ.
      *
-     * Mirrors `ZohoSalesIQ.Visitor.updateProfile(_ user: SalesIQVisitorProfile)` on iOS.
+     * It works like `ZohoSalesIQ.Visitor.updateProfile(_ user: SalesIQVisitorProfile)` on iOS.
      *
      * @param profile - The visitor profile data to update.
      *
@@ -119,7 +119,7 @@ export interface ZSIQVisitorTypes {
      * });
      * ```
      *
-     * @returns A promise that resolves once the profile has been updated.
+     * @returns A promise that resolves when the profile is updated.
      */
     updateProfile: (profile: SalesIQVisitorProfile) => Promise<void>;
 
@@ -127,7 +127,7 @@ export interface ZSIQVisitorTypes {
      * Performs a custom action for the visitor.
      *
      * @param actionName - The name of the custom action to perform.
-     * @returns A promise that resolves once the custom action has been performed.
+     * @returns A promise that resolves when the custom action is performed.
      */
     performCustomAction: (actionName: string) => Promise<void>;
   };

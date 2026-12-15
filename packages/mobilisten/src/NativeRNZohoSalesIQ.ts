@@ -45,6 +45,7 @@ export interface Spec extends TurboModule {
     RATING_RECEIVED: string;
     TYPE_OPEN: string;
     RESOURCE_ARTICLES: string;
+    RESOURCE_FAQS: string;
     CHAT_EVENT_LISTENER: string;
     TYPE_MISSED: string;
     LAUNCHER_HORIZONTAL_LEFT: string;
@@ -67,7 +68,7 @@ export interface Spec extends TurboModule {
   ): void;
   getChats(listCallback: () => void): void;
   getChatsWithFilter(filter: string, listCallback: () => void): void;
-  getChatsList(): Promise<Object[]>;
+  getChatsList(status: string | null): Promise<Object[]>;
   getDepartments(departmentCallback: () => void): void;
   isMultipleOpenChatRestricted(callback: () => void): void;
   init(appKey: string, accessKey: string): void;
@@ -183,6 +184,7 @@ export interface Spec extends TurboModule {
     callback: () => void
   ): void;
   updateConfiguration(key: string, value: Object): void;
+  setTimeoutDuration(type: string, millis: number): void;
   registerLocalizationFile(fileName: string): void;
   reRegisterPush(): void;
   getCommunicationMode(): Promise<CommunicationMode | null>;
@@ -197,8 +199,13 @@ export interface Spec extends TurboModule {
   disablePush(): Promise<void>;
   refreshData(data: Object): Promise<void>;
   setDataProvider(config: Object): void;
+  setTriggerDataProvider(config: Object): void;
+  handlePushNotificationAction(
+    actionIdentifier: string | null,
+    userInfo: Object,
+    responseText: string | null
+  ): Promise<void>;
   setUriScheme(scheme: Object): void;
-  allowChatInOfflineMode(allow: boolean): void;
   setChatOfflineMessage(message: string): void;
   getBadgeCount(): Promise<number>;
   // These APIs are not needed for now, will handle if it is needed in future.

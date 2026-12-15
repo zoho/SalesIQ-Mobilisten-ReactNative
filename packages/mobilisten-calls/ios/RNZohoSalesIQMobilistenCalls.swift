@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import React
 import MobilistenCalls
 import MobilistenCore
 import MobilistenCallsCore
@@ -54,11 +55,13 @@ class RNZohoSalesIQMobilistenCalls: RCTEventEmitter, @unchecked Sendable {
         }
     }
     
-    override func supportedEvents() -> [String]! {
+    // Non-optional result types: React Native 0.89 declares these two methods non-null, and earlier
+    // versions leave them unannotated. A non-optional override compiles against both.
+    override func supportedEvents() -> [String] {
         return [ZSIQ_CALLS_EVENT_LISTENER, CALL_STATE_CHANGED, QUEUE_POSITION_CHANGED, CALL_ERROR]
     }
     
-    override func constantsToExport() -> [AnyHashable : Any]! {
+    override func constantsToExport() -> [AnyHashable : Any] {
         return ["ZSIQ_CALLS_EVENT_LISTENER": ZSIQ_CALLS_EVENT_LISTENER]
     }
 
@@ -344,8 +347,9 @@ extension RNZohoSalesIQMobilistenCalls {
             lastMessageDict["sender"] = lastMessage.sender?.name
             lastMessageDict["text"] = lastMessage.text
             lastMessageDict["senderId"] = lastMessage.sender?.id
+            // Times go to JS in milliseconds since the epoch, as on Android.
             if let time = lastMessage.time?.timeIntervalSince1970 {
-                lastMessageDict["time"] = Int(time)
+                lastMessageDict["time"] = Int64((time * 1000).rounded())
             }
             lastMessageDict["isRead"] = lastMessage.isRead
             lastMessageDict["sentByVisitor"] = lastMessage.sentByUser
@@ -353,8 +357,9 @@ extension RNZohoSalesIQMobilistenCalls {
             
             if let file = lastMessage.file {
                 var fileDictionary: [String: Any] = [:]
-                fileDictionary["comment"] = file.comment
                 fileDictionary["name"] = file.name
+                fileDictionary["contentType"] = file.contentType
+                fileDictionary["comment"] = file.comment
                 fileDictionary["size"] = file.size
                 lastMessageDict["file"] = fileDictionary
                 
@@ -390,15 +395,18 @@ extension RNZohoSalesIQMobilistenCalls {
         if let media = conversation.media {
             var mediaDict: [String: Any] = [:]
             mediaDict["id"] = media.id
-            mediaDict["endTime"] = media.endTime
+            // iOS gives the media times as strings, and Android as numbers.
+            if let endTime = media.endTime.flatMap({ Int64($0) }) {
+                mediaDict["endTime"] = endTime
+            }
             if media.initiatedBy != .none {
                 mediaDict["initiatedBy"] = media.initiatedBy == .agent ? "OPERATOR" : "VISITOR"
             }
-            if let pickupTime = media.pickupTime {
-                mediaDict["pickupTime"] = Int(pickupTime)
+            if let pickupTime = media.pickupTime.flatMap({ Int64($0) }) {
+                mediaDict["pickupTime"] = pickupTime
             }
-            if let connectedTime = media.connectedTime {
-                mediaDict["connectedTime"] = Int(connectedTime)
+            if let connectedTime = media.connectedTime.flatMap({ Int64($0) }) {
+                mediaDict["connectedTime"] = connectedTime
             }
             if media.status != .none {
                 mediaDict["status"] = media.status.stringValue.uppercased()
@@ -407,8 +415,8 @@ extension RNZohoSalesIQMobilistenCalls {
                 mediaDict["endedBy"] = media.endedBy == .agent ? "OPERATOR" : "VISITOR"
             }
             mediaDict["type"] = media.type
-            if let createdTime = media.createdTime {
-                mediaDict["createdTime"] = Int(createdTime)
+            if let createdTime = media.createdTime.flatMap({ Int64($0) }) {
+                mediaDict["createdTime"] = createdTime
             }
             conversationDict["media"] = mediaDict
         }
@@ -430,10 +438,12 @@ extension RNZohoSalesIQMobilistenCalls {
         }
     }
     
+    // Maps a native chat status to the JS ChatStatus value. The SDK reports a stored open chat as
+    // connected, so an open chat is CONNECTED, the same as on Android, which has no open status.
     func getChatStatus(_ status: ChatStatus) -> String? {
         switch status {
         case .open:
-            return "OPEN"
+            return "CONNECTED"
         case .triggered:
             return "TRIGGERED"
         case .proactive:

@@ -1,42 +1,42 @@
 /**
- * Represents a visitor and the tracking information SalesIQ has gathered about them,
- * such as location, device, and visit history.
+ * Represents a visitor and the tracking information that SalesIQ has collected about them,
+ * such as their location, device, and visit history.
  */
 export interface SalesIQVisitor {
-  /** The visitor's name. */
+  /** The name of the visitor. */
   name?: string;
-  /** The visitor's email address. */
+  /** The email address of the visitor. */
   email?: string;
-  /** The visitor's phone/contact number. */
+  /** The phone number of the visitor. */
   phone?: string;
-  /** The total number of chats the visitor has initiated. */
+  /** The total number of chats that the visitor has started. */
   numberOfChats?: string;
-  /** The visitor's city, resolved from their IP address. */
+  /** The city of the visitor, found from their IP address. */
   city?: string;
-  /** The visitor's state or province, resolved from their IP address. */
+  /** The state or province of the visitor, found from their IP address. */
   state?: string;
-  /** The visitor's region, resolved from their IP address. */
+  /** The region of the visitor, found from their IP address. */
   region?: string;
-  /** The visitor's ISO country code, resolved from their IP address. */
+  /** The ISO country code of the visitor, found from their IP address. */
   countryCode?: string;
-  /** The visitor's IP address. */
+  /** The IP address of the visitor. */
   ip?: string;
-  /** The time of the visitor's first visit. */
+  /** The time of the first visit of the visitor. */
   firstVisitTime?: string;
-  /** The time of the visitor's most recent visit. */
+  /** The time of the latest visit of the visitor. */
   lastVisitTime?: string;
-  /** The operating system of the visitor's device. */
+  /** The operating system of the device of the visitor. */
   os?: string;
-  /** The browser used by the visitor. */
+  /** The browser that the visitor uses. */
   browser?: string;
-  /** The total time the visitor has spent across all visits. */
+  /** The total time that the visitor has spent in all visits. */
   totalTimeSpent?: string;
-  /** The total number of visits made by the visitor. */
+  /** The total number of visits of the visitor. */
   numberOfVisits?: string;
-  /** The number of distinct days on which the visitor has visited. */
+  /** The number of different days on which the visitor has visited. */
   noOfDaysVisited?: string;
-  /** The search engine that referred the visitor, if any. */
+  /** The search engine that sent the visitor, if there is one. */
   searchEngine?: string;
-  /** The search query the visitor used to reach the site, if any. */
+  /** The search query that the visitor used to reach the site, if there is one. */
   searchQuery?: string;
 }

@@ -1,0 +1,23 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": [
+    "index.ts",
+    "App.tsx",
+    "components/**/*",
+    "config/**/*",
+    "constants/**/*",
+    "navigation/**/*",
+    "screens/**/*",
+    "scripts/**/*",
+    "state/**/*",
+    "store/**/*",
+    "theme/**/*",
+    "types/**/*"
+  ],
+  "exclude": ["node_modules", "android", "ios"]
+}

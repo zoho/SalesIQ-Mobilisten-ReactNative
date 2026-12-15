@@ -126,8 +126,8 @@ export const ZSIQConversation = {
     },
 
     /**
-     * Set the conversation data provider with async callbacks
-     * @param dataProvider - Object with getSecretFields and getDisplayFields async functions
+     * Sets the conversation data provider, with async callbacks.
+     * @param dataProvider - An object with the getSecretFields and getDisplayFields async functions.
      *
      * @example
      * const conversationDataProvider: SalesIQConversationDataProvider = {

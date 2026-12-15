@@ -6,11 +6,12 @@
 //
 
 import Foundation
+import React
 @preconcurrency import Mobilisten
 import MobilistenCore
 
 @objc(RNZohoSalesIQMobilisten)
-class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQChatDelegate, ZohoSalesIQKnowledgeBaseDelegate, ZohoSalesIQConversationDelegate {
+class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQChatDelegate, ZohoSalesIQKnowledgeBaseDelegate, ZohoSalesIQConversationDelegate, ZohoSalesIQTriggerDelegate {
     
     
     override class func requiresMainQueueSetup() -> Bool {
@@ -27,6 +28,12 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     private var pendingDisplayFieldsCompletions: [String: ([String: Any]) -> Void] = [:]
     private var isSecretFieldsEnabled = false
     private var isDisplayFieldsEnabled = false
+
+    // Store pending completion handlers for trigger delegate callbacks
+    private var pendingTriggerDisplayFieldsCompletions: [String: ([String: Any]) -> Void] = [:]
+    private var isTriggerDisplayFieldsEnabled = false
+    // How long an unanswered trigger fields request stays in the pending map, in seconds.
+    private static let pendingFieldsRequestLifetime: TimeInterval = 120
     private func performAdditionalSetup() {
         // Perform additional setup here
     }
@@ -68,6 +75,7 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     let EVENT_OPEN_URL = "EVENT_OPEN_URL"
     let EVENT_COMPLETE_CHAT_ACTION = "EVENT_COMPLETE_CHAT_ACTION"
     let RESOURCE_ARTICLES = "RESOURCE_ARTICLES"
+    let RESOURCE_FAQS = "RESOURCE_FAQS"
     let EVENT_RESOURCE_OPENED = "EVENT_RESOURCE_OPENED"
     let EVENT_RESOURCE_CLOSED = "EVENT_RESOURCE_CLOSED"
     let EVENT_RESOURCE_LIKED = "EVENT_RESOURCE_LIKED"
@@ -86,6 +94,7 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     let LAUNCHER_EVENT_LISTENER = "LAUNCHER_EVENT_LISTENER"
     let CONVERSATION_SECRET_FIELDS_REQUEST = "conversationSecretFieldsRequest"
     let CONVERSATION_DISPLAY_FIELDS_REQUEST = "conversationDisplayFieldsRequest"
+    let TRIGGER_DISPLAY_FIELDS_REQUEST = "triggerDisplayFieldsRequest"
     let OPERATOR_IMAGE = "OPERATOR_IMAGE"
     let RATING = "RATING"
     let FEEDBACK = "FEEDBACK"
@@ -121,6 +130,14 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     let SECRET_FIELDS_PROVIDER_TIMEOUT = "SecretFieldsProviderTimeout"
     let DISPLAY_FIELDS_PROVIDER_TIMEOUT = "DisplayFieldsProviderTimeout"
     let DONT_NEED_HOMEPAGE_IN_START_FLOW = "DontNeedHomePageInStartFlow"
+    // updateConfiguration keys that only Android supports. iOS has no MobilistenFlag for them.
+    let ANDROID_ONLY_CONFIGURATION_KEYS: Set<String> = [
+        "ConnectionUIDelayDuration",
+        "StopAVLibraryInitialization",
+        "FeedbackCardsDeletionExpiryDuration",
+        "ReplyEnabled",
+        "AllowTriggersInsideSDKChatWidget"
+    ]
     func sendRCTEvent(withName eventName: String, body: Any?) {
         if hasSIQEventListener {
             print("CustomEventsEmitter emitting event: \(eventName)")
@@ -130,7 +147,9 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         }
     }
     
-    override func supportedEvents() -> [String]! {
+    // Non-optional result types: React Native 0.89 declares these two methods non-null, and earlier
+    // versions leave them unannotated. A non-optional override compiles against both.
+    override func supportedEvents() -> [String] {
         return [OPERATORS_OFFLINE,
                 OPERATORS_ONLINE,
                 CHATVIEW_CLOSED,
@@ -178,10 +197,11 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
                 ZSIQ_EVENT_LISTENER,
                 NOTIFICATION_EVENT_LISTENER,
                 CONVERSATION_SECRET_FIELDS_REQUEST,
-                CONVERSATION_DISPLAY_FIELDS_REQUEST];
+                CONVERSATION_DISPLAY_FIELDS_REQUEST,
+                TRIGGER_DISPLAY_FIELDS_REQUEST];
     }
     
-    override func constantsToExport() -> [AnyHashable : Any]! {
+    override func constantsToExport() -> [AnyHashable : Any] {
         return [
             "OPERATORS_OFFLINE": OPERATORS_OFFLINE,
             "OPERATORS_ONLINE": OPERATORS_ONLINE,
@@ -220,6 +240,7 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
             "EVENT_OPEN_URL": EVENT_OPEN_URL,
             "EVENT_COMPLETE_CHAT_ACTION": EVENT_COMPLETE_CHAT_ACTION,
             "RESOURCE_ARTICLES": RESOURCE_ARTICLES,
+            "RESOURCE_FAQS": RESOURCE_FAQS,
             "EVENT_RESOURCE_OPENED": EVENT_RESOURCE_OPENED,
             "EVENT_RESOURCE_CLOSED": EVENT_RESOURCE_CLOSED,
             "EVENT_RESOURCE_LIKED": EVENT_RESOURCE_LIKED,
@@ -260,13 +281,27 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     func prepareResourceInformation(type: SIQResourceType, resource: SIQKnowledgeBaseResource?) -> [String: Any] {
         var resourceInformation: [String: Any] = [:]
         if let resource {
-            let resourceObject = RNZohoSalesIQMobilisten.getResourceObject(resource: resource)
+            let resourceObject = RNZohoSalesIQMobilisten.getResourceObject(resource: resource, type: type)
             resourceInformation["resource"] = resourceObject
         }
         if type == .articles {
             resourceInformation["type"] = RESOURCE_ARTICLES
+        } else if type == .faqs {
+            resourceInformation["type"] = RESOURCE_FAQS
         }
         return resourceInformation
+    }
+
+    // Maps a JS resource type to the native one. Returns nil for an unknown type.
+    func getResourceType(_ type: String) -> SIQResourceType? {
+        switch type {
+        case RESOURCE_ARTICLES:
+            return .articles
+        case RESOURCE_FAQS:
+            return .faqs
+        default:
+            return nil
+        }
     }
     
     static func getVisitorObject(arguments: SIQVisitor) -> [String: Any] {
@@ -285,11 +320,12 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         visitorDict["searchEngine"] = arguments.searchEngine ?? ""
         visitorDict["searchQuery"] = arguments.searchQuery ?? ""
         
-        if let lastVisitTime = arguments.lastVisitTime {
-            visitorDict["lastVisitTime"] = Int(lastVisitTime.timeIntervalSince1970)
+        // Android sends the visit times as strings of milliseconds since the epoch.
+        if let lastVisitTime = RNZohoSalesIQMobilisten.milliseconds(arguments.lastVisitTime) {
+            visitorDict["lastVisitTime"] = String(lastVisitTime)
         }
-        if let firstVisitTime = arguments.firstVisitTime {
-            visitorDict["firstVisitTime"] = Int(firstVisitTime.timeIntervalSince1970)
+        if let firstVisitTime = RNZohoSalesIQMobilisten.milliseconds(arguments.firstVisitTime) {
+            visitorDict["firstVisitTime"] = String(firstVisitTime)
         }
         if let noOfDaysVisited = arguments.noOfDaysVisited {
             visitorDict["noOfDaysVisited"] = noOfDaysVisited
@@ -323,6 +359,66 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     
     static func getSIQErrorObject(siqError: SIQError) -> [String: Any] {
         return ["code": siqError.code, "message": siqError.message]
+    }
+
+    // Serializes the chat that the conversation data provider receives in the shape of the native
+    // Android SalesIQConversation.Chat, which the JS SalesIQChatConversation parses. The iOS delegate
+    // gives the older SIQVisitorChat, which has no custom conversation ID, media, message type, message
+    // sender ID, sent-by-visitor flag, or message status.
+    // Chat.getList uses it too. It exists only until the native Chat.getList returns
+    // SalesIQConversation, and then the bridge serializes that result directly.
+    static func getChatConversationObject(chat: SIQVisitorChat?) -> [String: Any] {
+        var conversation: [String: Any] = [:]
+        guard let chat = chat, let id = chat.referenceID else {
+            return conversation
+        }
+        conversation["type"] = "chat"
+        conversation["id"] = id
+        conversation["question"] = chat.question
+        conversation["attenderId"] = chat.attenderID
+        conversation["attenderName"] = chat.attenderName
+        conversation["attenderEmail"] = chat.attenderEmail
+        conversation["departmentName"] = chat.departmentName
+        conversation["isBotAttender"] = chat.isBotAttender
+        switch chat.status {
+        case .waiting:
+            conversation["status"] = "WAITING"
+        case .triggered:
+            conversation["status"] = "TRIGGERED"
+        case .proactive:
+            conversation["status"] = "PROACTIVE"
+        case .open, .connected:
+            // The SDK reports a stored open chat as connected, so an open chat is CONNECTED.
+            conversation["status"] = "CONNECTED"
+        case .missed:
+            conversation["status"] = "MISSED"
+        case .closed, .ended:
+            conversation["status"] = "CLOSED"
+        default:
+            break
+        }
+        conversation["feedback"] = chat.feedback
+        conversation["rating"] = chat.rating
+        conversation["unreadCount"] = chat.unreadCount
+        conversation["queuePosition"] = chat.queuePosition
+        let message = chat.lastMessage
+        if message.text != nil || message.sender != nil || message.file != nil || message.time != nil {
+            var lastMessage: [String: Any] = [:]
+            lastMessage["sender"] = message.sender
+            lastMessage["text"] = message.text
+            lastMessage["time"] = milliseconds(message.time)
+            lastMessage["isRead"] = message.isRead
+            if let file = message.file {
+                var fileDictionary: [String: Any] = [:]
+                fileDictionary["name"] = file.name
+                fileDictionary["contentType"] = file.contentType
+                fileDictionary["comment"] = file.comment
+                fileDictionary["size"] = file.size
+                lastMessage["file"] = fileDictionary
+            }
+            conversation["lastSalesIQMessage"] = lastMessage
+        }
+        return conversation
     }
 
     static func getChatObject(chat: SIQVisitorChat) -> [String: Any] {
@@ -401,10 +497,10 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
                 recentMessageDict["sender"] = sender
             }
             
-            if let messageTime = lastMessage.time {
-                let time = Int(messageTime.timeIntervalSince1970)
-                chatDict["lastMessageTime"] = time
-                recentMessageDict["time"] = time
+            // Android sends the message time as a string of milliseconds since the epoch.
+            if let messageTime = RNZohoSalesIQMobilisten.milliseconds(lastMessage.time) {
+                chatDict["lastMessageTime"] = String(messageTime)
+                recentMessageDict["time"] = String(messageTime)
             }
             
             recentMessageDict["is_read"] = lastMessage.isRead
@@ -422,153 +518,103 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         return chatDict
     }
     
-    static func getResourceObject(resource: SIQKnowledgeBaseResource) -> [String: Any] {
+    // Times go to JS in milliseconds since the epoch, as on Android.
+    static func milliseconds(_ date: Date?) -> Int64? {
+        guard let date = date else { return nil }
+        return Int64((date.timeIntervalSince1970 * 1000).rounded())
+    }
+
+    // Serializes a Knowledge Base resource in the shape of the native Android Resource sealed class:
+    // an ARTICLE with title and content, or an FAQ with title, defaultQuestion, and answer. iOS gives an
+    // FAQ's question in title and its answer in content, and has no alternate questions.
+    static func getResourceObject(resource: SIQKnowledgeBaseResource, type: SIQResourceType) -> [String: Any] {
         var resourceDictionary: [String: Any] = [:]
-        
-        if let articleID = resource.id {
-            resourceDictionary["id"] = articleID
-            
-            if let category = resource.category {
-                var resourceCategory: [String: Any] = [:]
-                if let categoryID = category.id {
-                    resourceCategory["id"] = categoryID
-                }
-                if let categoryName = category.name {
-                    resourceCategory["name"] = categoryName
-                }
-                resourceDictionary["category"] = resourceCategory
-            }
-            
-            if let title = resource.title {
-                resourceDictionary["title"] = title
-            }
-            
-            if let departmentId = resource.departmentId {
-                resourceDictionary["departmentId"] = departmentId
-            }
-            
-            if let language = resource.language {
-                var resourceLanguage: [String: Any] = [:]
-                if let languageID = language.id {
-                    resourceLanguage["id"] = languageID
-                }
-                if let languageCode = language.code {
-                    resourceLanguage["code"] = languageCode
-                }
-                resourceDictionary["language"] = resourceLanguage
-            }
-            
-            if let creator = resource.creator {
-                var resourceCreator: [String: Any] = [:]
-                if let creatorID = creator.id {
-                    resourceCreator["id"] = creatorID
-                }
-                if let creatorName = creator.name {
-                    resourceCreator["name"] = creatorName
-                }
-                if let creatorEmail = creator.email {
-                    resourceCreator["email"] = creatorEmail
-                }
-                if let creatorDisplayName = creator.displayName {
-                    resourceCreator["displayName"] = creatorDisplayName
-                }
-                if let creatorImageUrl = creator.imageUrl {
-                    resourceCreator["imageUrl"] = creatorImageUrl
-                }
-                resourceDictionary["creator"] = resourceCreator
-            }
-            
-            if let modifier = resource.modifier {
-                var resourceModifier: [String: Any] = [:]
-                if let modifierID = modifier.id {
-                    resourceModifier["id"] = modifierID
-                }
-                if let modifierName = modifier.name {
-                    resourceModifier["name"] = modifierName
-                }
-                if let modifierEmail = modifier.email {
-                    resourceModifier["email"] = modifierEmail
-                }
-                if let modifierDisplayName = modifier.displayName {
-                    resourceModifier["displayName"] = modifierDisplayName
-                }
-                if let modifierImageUrl = modifier.imageUrl {
-                    resourceModifier["imageUrl"] = modifierImageUrl
-                }
-                resourceDictionary["modifier"] = resourceModifier
-            }
-            
-            if let createdTime = resource.createdTime {
-                resourceDictionary["createdTime"] = Int(createdTime.timeIntervalSince1970)
-            }
-            
-            if let modifiedTime = resource.modifiedTime {
-                resourceDictionary["modifiedTime"] = Int(modifiedTime.timeIntervalSince1970)
-            }
-            
-            if let publicUrl = resource.publicUrl {
-                resourceDictionary["publicUrl"] = publicUrl
-            }
-            
-            if let stats = resource.stats {
-                var resourceStats: [String: Any] = [:]
-                if let liked = stats.liked {
-                    resourceStats["liked"] = liked
-                }
-                if let disliked = stats.disliked {
-                    resourceStats["disliked"] = disliked
-                }
-                if let used = stats.used {
-                    resourceStats["used"] = used
-                }
-                if let viewed = stats.viewed {
-                    resourceStats["viewed"] = viewed
-                }
-                resourceDictionary["stats"] = resourceStats
-            }
-            
-            if let content = resource.content {
-                resourceDictionary["content"] = content
-            }
-            
-            switch resource.ratedType {
-            case .liked:
-                resourceDictionary["ratedType"] = "liked"
-            case .disliked:
-                resourceDictionary["ratedType"] = "disliked"
-            default:
-                break
-            }
+        guard let resourceID = resource.id else {
+            return resourceDictionary
         }
-        
+        resourceDictionary["id"] = resourceID
+
+        if let category = resource.category {
+            var resourceCategory: [String: Any] = [:]
+            resourceCategory["id"] = category.id
+            resourceCategory["name"] = category.name
+            resourceDictionary["category"] = resourceCategory
+        }
+        resourceDictionary["departmentId"] = resource.departmentId
+        if let language = resource.language {
+            var resourceLanguage: [String: Any] = [:]
+            resourceLanguage["code"] = language.code
+            resourceLanguage["id"] = language.id
+            resourceDictionary["language"] = resourceLanguage
+        }
+        resourceDictionary["creator"] = getResourceUserObject(resource.creator)
+        resourceDictionary["modifier"] = getResourceUserObject(resource.modifier)
+        resourceDictionary["createdTime"] = milliseconds(resource.createdTime)
+        resourceDictionary["modifiedTime"] = milliseconds(resource.modifiedTime)
+        resourceDictionary["publicUrl"] = resource.publicUrl
+        if let stats = resource.stats {
+            // Android reports -1 for a count that is not available.
+            resourceDictionary["stats"] = [
+                "disliked": stats.disliked?.intValue ?? -1,
+                "liked": stats.liked?.intValue ?? -1,
+                "used": stats.used?.intValue ?? -1,
+                "viewed": stats.viewed?.intValue ?? -1
+            ]
+        }
+        switch resource.ratedType {
+        case .liked:
+            resourceDictionary["ratedType"] = "liked"
+        case .disliked:
+            resourceDictionary["ratedType"] = "disliked"
+        default:
+            break
+        }
+        resourceDictionary["title"] = resource.title
+        if type == .faqs {
+            resourceDictionary["type"] = "FAQ"
+            resourceDictionary["defaultQuestion"] = resource.title
+            resourceDictionary["answer"] = resource.content
+        } else {
+            resourceDictionary["type"] = "ARTICLE"
+            resourceDictionary["content"] = resource.content
+        }
         return resourceDictionary
     }
-    
+
+    // A person linked to a resource, in the shape of the native Android Resource.User.
+    static func getResourceUserObject(_ user: SIQArticleUser?) -> [String: Any]? {
+        guard let user = user, let userID = user.id else { return nil }
+        var userDictionary: [String: Any] = ["id": userID]
+        userDictionary["displayName"] = user.displayName
+        userDictionary["email"] = user.email
+        userDictionary["imageUrl"] = user.imageUrl
+        userDictionary["name"] = user.name
+        return userDictionary
+    }
+
+    // A Knowledge Base category, in the shape of the native Android ResourceCategory. Android reports -1
+    // for a number that is not available.
     static func getCategoryObject(category: SIQKnowledgeBaseCategory) -> [String: Any] {
         var categoryDictionary: [String: Any] = [:]
         categoryDictionary["id"] = category.id ?? ""
-        categoryDictionary["name"] = category.name ?? ""
-        categoryDictionary["departmentId"] = category.departmentId ?? ""
-        categoryDictionary["count"] = category.count
-        categoryDictionary["childrenCount"] = category.childrenCount
-        categoryDictionary["order"] = category.order
-        categoryDictionary["parentCategoryId"] = category.parentCategoryId ?? ""
-        
-        if let modifiedTime = category.resourceModifiedTime {
-            categoryDictionary["resourceModifiedTime"] = Int(modifiedTime.timeIntervalSince1970)
-        }
-        
+        categoryDictionary["count"] = category.count?.intValue ?? -1
+        categoryDictionary["resourceModifiedTime"] = milliseconds(category.resourceModifiedTime)
+        categoryDictionary["childrenCount"] = category.childrenCount?.intValue ?? -1
+        categoryDictionary["departmentId"] = category.departmentId
+        categoryDictionary["order"] = category.order?.intValue ?? -1
+        categoryDictionary["parentCategoryId"] = category.parentCategoryId
+        categoryDictionary["name"] = category.name
         return categoryDictionary
     }
-    
-    static func getResourceList(resources: [SIQKnowledgeBaseResource]) -> [[String: Any]] {
-        return resources.map { getResourceObject(resource: $0) }
+
+    static func getResourceList(resources: [SIQKnowledgeBaseResource], type: SIQResourceType) -> [[String: Any]] {
+        return resources.map { getResourceObject(resource: $0, type: type) }
     }
-    
+
     static func getCategoryList(categories: [SIQKnowledgeBaseCategory]) -> [[String: Any]] {
         return categories.map { getCategoryObject(category: $0) }
     }
-    
+
     static func getDepartmentObject(argument: SIQDepartment) -> [String: Any] {
         return [
             "id": argument.id,
@@ -592,6 +638,10 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     
     static func processNotificationWithInfo(info: [AnyHashable : Any]) {
         ZohoSalesIQ.processNotificationWithInfo(info)
+    }
+
+    static func handleNotificationResponse(info: [AnyHashable : Any]) {
+        ZohoSalesIQ.handleNotificationResponse(info)
     }
     
     static func isMobilistenNotification(info: [AnyHashable : Any]) -> Bool {
@@ -821,14 +871,16 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         // Serialize all access to the flag and the pending-completions dictionary on the
         // main thread, matching setDataProvider and the sendEvent response handler.
         RNZohoSalesIQMobilisten.mainThread {
-            guard self.isSecretFieldsEnabled else { return }
+            // The SDK asks for both halves when the delegate is set. A half that the app did not
+            // provide answers right away with no fields, so the SDK does not wait for its timeout.
+            guard self.isSecretFieldsEnabled else {
+                completion([:])
+                return
+            }
 
             let requestId = UUID().uuidString
             self.pendingSecretFieldsCompletions[requestId] = completion
-            var chatDict: [String: Any] = [:]
-            if let chat = chat {
-                chatDict = RNZohoSalesIQMobilisten.getChatObject(chat: chat)
-            }
+            let chatDict = RNZohoSalesIQMobilisten.getChatConversationObject(chat: chat)
             self.sendRCTEvent(withName: self.CONVERSATION_SECRET_FIELDS_REQUEST, body: ["requestId": requestId, "chat": chatDict])
         }
 
@@ -839,18 +891,64 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         // Serialize all access to the flag and the pending-completions dictionary on the
         // main thread, matching setDataProvider and the sendEvent response handler.
         RNZohoSalesIQMobilisten.mainThread {
-            guard self.isDisplayFieldsEnabled else { return }
+            guard self.isDisplayFieldsEnabled else {
+                completion([:])
+                return
+            }
 
             let requestId = UUID().uuidString
             self.pendingDisplayFieldsCompletions[requestId] = completion
-            var chatDict: [String: Any] = [:]
-            if let chat = chat {
-                chatDict = RNZohoSalesIQMobilisten.getChatObject(chat: chat)
-            }
+            let chatDict = RNZohoSalesIQMobilisten.getChatConversationObject(chat: chat)
             self.sendRCTEvent(withName: self.CONVERSATION_DISPLAY_FIELDS_REQUEST, body: ["requestId": requestId, "chat": chatDict])
         }
 
         return nil
+    }
+
+    // MARK: - Trigger Delegate Methods
+    // Bridges the SDK's trigger display-field requests to JS, the same way as the conversation
+    // provider. Returning nil tells the SDK to wait for the asynchronous completion, up to its
+    // display-fields timeout.
+    func getDisplayFields(trigger: SalesIQTrigger, completion: @escaping ([String : Any]) -> Void) -> [String : Any]? {
+        RNZohoSalesIQMobilisten.mainThread {
+            guard self.isTriggerDisplayFieldsEnabled else {
+                completion([:])
+                return
+            }
+
+            let requestId = UUID().uuidString
+            self.pendingTriggerDisplayFieldsCompletions[requestId] = completion
+            // Drop a request that JS never answers, for example after a reload. The SDK stops waiting
+            // long before, after its own timeout, so the completion is not called here.
+            DispatchQueue.main.asyncAfter(deadline: .now() + RNZohoSalesIQMobilisten.pendingFieldsRequestLifetime) {
+                self.pendingTriggerDisplayFieldsCompletions.removeValue(forKey: requestId)
+            }
+            self.sendRCTEvent(withName: self.TRIGGER_DISPLAY_FIELDS_REQUEST, body: ["requestId": requestId, "trigger": RNZohoSalesIQMobilisten.getTriggerObject(trigger)])
+        }
+
+        return nil
+    }
+
+    // The JS SalesIQTrigger shape: the source, plus the page title, action name, and custom chat ID
+    // when they are set. The same as on Android.
+    static func getTriggerObject(_ trigger: SalesIQTrigger) -> [String: Any] {
+        var triggerDict: [String: Any] = [:]
+        switch trigger.source {
+        case .landedOnApp:
+            triggerDict["source"] = "LANDED_ON_APP"
+        case .accessedPage(let pageTitle):
+            triggerDict["source"] = "ACCESSED_PAGE"
+            triggerDict["pageTitle"] = pageTitle
+        case .clickedOnChatWidget:
+            triggerDict["source"] = "CLICKED_ON_CHAT_WIDGET"
+        case .performedCustomAction(let actionName):
+            triggerDict["source"] = "PERFORMED_CUSTOM_ACTION"
+            triggerDict["actionName"] = actionName
+        @unknown default:
+            break
+        }
+        triggerDict["customChatId"] = trigger.customChatID
+        return triggerDict
     }
 
     //MARK: Delegate functions ends here
@@ -903,7 +1001,7 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
             let accessKey = configuration["accessKey"] as? String ?? ""
 
             // `fonts` has no equivalent configuration hook in the iOS native SDK.
-            // Visitor authentication (registered / guest / JWT) is intentionally not handled here —
+            // Visitor authentication (registered or guest) is intentionally not handled here —
             // it will be provided by a dedicated upcoming API rather than via SalesIQConfiguration.
             ZohoSalesIQ.setPlatform(platform: "ReactNative")
             ZohoSalesIQ.initWithAppKey(appKey, accessKey: accessKey, authProvider: nil) { error in
@@ -924,8 +1022,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(categorizeKnowledgeBase:shouldCategorize:)
     func categorizeKnowledgeBase(_ type: String, shouldCategorize: Bool) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.categorize(.articles, enable: shouldCategorize)
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.categorize(resourceType, enable: shouldCategorize)
             }
         }
     }
@@ -940,8 +1038,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(combineKnowledgeBaseDepartments:merge:)
     func combineKnowledgeBaseDepartments(_ type: String, merge: Bool) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.combineDepartments(.articles, enable: merge)
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.combineDepartments(resourceType, enable: merge)
             }
         }
     }
@@ -1034,14 +1132,41 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         }
     }
 
-    @objc
-    func getChatsList(_ resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+    @objc(getChatsList:resolver:rejecter:)
+    func getChatsList(_ status: String?, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         RNZohoSalesIQMobilisten.mainThread {
-            ZohoSalesIQ.Chat.getList(filter: .all) { error, chats in
+            var filter: ChatStatus = .all
+            if let status {
+                switch status {
+                case self.TYPE_OPEN: filter = .open
+                case self.TYPE_CONNECTED: filter = .connected
+                case self.TYPE_WAITING: filter = .waiting
+                case self.TYPE_MISSED: filter = .missed
+                case self.TYPE_CLOSED: filter = .closed
+                case self.TYPE_ENDED: filter = .ended
+                case self.TYPE_TRIGGERED: filter = .triggered
+                case self.TYPE_PROACTIVE: filter = .proactive
+                default:
+                    reject("-1007", "Invalid chat status: \(status)", nil)
+                    return
+                }
+            }
+            ZohoSalesIQ.Chat.getList(filter: filter) { error, chats in
                 if let error = error {
                     reject("\(error.code)", error.localizedDescription, error)
                 } else {
-                    resolve(chats.map { RNZohoSalesIQMobilisten.getChatList(chats: $0) } ?? [])
+                    // Chat.getList returns SalesIQConversation maps. The native SDK still returns
+                    // SIQVisitorChat, so the bridge converts each chat. A chat without an ID is skipped.
+                    var conversations: [[String: Any]] = []
+                    for chat in chats ?? [] {
+                        let conversation = RNZohoSalesIQMobilisten.getChatConversationObject(chat: chat)
+                        if conversation.isEmpty {
+                            print("MobilistenPlugin - Chat.getList skipped a chat without an ID")
+                        } else {
+                            conversations.append(conversation)
+                        }
+                    }
+                    resolve(conversations)
                 }
             }
         }
@@ -1099,8 +1224,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(getKnowledgeBaseCategories:departmentID:parentCategoryID:callback:)
     func getKnowledgeBaseCategories(_ type: String, departmentId: String?, parentCategoryId: String?, callback: @escaping RCTResponseSenderBlock) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.getCategories(.articles, departmentId: departmentId, parentCategoryId: parentCategoryId) { success, error, categories in
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.getCategories(resourceType, departmentId: departmentId, parentCategoryId: parentCategoryId) { success, error, categories in
                     if let error = error {
                         let errorDictionary = RNZohoSalesIQMobilisten.getSIQErrorObject(siqError: error)
                         callback([errorDictionary, NSNull()])
@@ -1111,6 +1236,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
                         }
                     }
                 }
+            } else {
+                callback([["code": "-100", "message": "Invalid resource type"], NSNull()])
             }
         }
     }
@@ -1120,8 +1247,9 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         RNZohoSalesIQMobilisten.mainThread {
             ZohoSalesIQ.KnowledgeBase.getResourceDepartments { error, departments in
                 if let departments = departments {
+                    // Android's ResourceDepartment has a non-null ID and name.
                     let departmentsArray = departments.map {
-                        ["id": $0.id, "name": $0.name]
+                        ["id": $0.id ?? "", "name": $0.name ?? ""]
                     }
                     callback([NSNull(), departmentsArray])
                 } else {
@@ -1137,19 +1265,21 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(getKnowledgeBaseResources:departmentID:parentCategoryID:page:limit:searchKey:callback:)
     func getKnowledgeBaseResources(_ type: String, departmentId: String?, parentCategoryId: String?, page: Double, limit: Double, searchKey: String?, callback: @escaping RCTResponseSenderBlock) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.getResources(.articles, departmentId: departmentId, parentCategoryId: parentCategoryId, searchKey: searchKey, page: Int(page), limit: Int(limit)) { success, error, resources, moreDataAvailable in
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.getResources(resourceType, departmentId: departmentId, parentCategoryId: parentCategoryId, searchKey: searchKey, page: Int(page), limit: Int(limit)) { success, error, resources, moreDataAvailable in
                     let available = NSNumber(value: moreDataAvailable)
                     if let error = error {
                         let errorDictionary = RNZohoSalesIQMobilisten.getSIQErrorObject(siqError: error)
                         callback([errorDictionary, NSNull(), available])
                     } else {
                         if let resources {
-                            let resourceArray = RNZohoSalesIQMobilisten.getResourceList(resources: resources)
+                            let resourceArray = RNZohoSalesIQMobilisten.getResourceList(resources: resources, type: resourceType)
                             callback([NSNull(), resourceArray, available])
                         }
                     }
                 }
+            } else {
+                callback([["code": "-100", "message": "Invalid resource type"], NSNull()])
             }
         }
     }
@@ -1157,16 +1287,18 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(getKnowledgeBaseSingleResource:id:callback:)
     func getKnowledgeBaseSingleResource(_ type: String, articleID: String, callback: @escaping RCTResponseSenderBlock) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.getSingleResource(.articles, id: articleID) { success, error, resource in
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.getSingleResource(resourceType, id: articleID) { success, error, resource in
                     if let error = error {
                         let errorDictionary = RNZohoSalesIQMobilisten.getSIQErrorObject(siqError: error)
                         callback([errorDictionary, NSNull()])
                     } else if let resource = resource {
-                        let resourceObject = RNZohoSalesIQMobilisten.getResourceObject(resource: resource)
+                        let resourceObject = RNZohoSalesIQMobilisten.getResourceObject(resource: resource, type: resourceType)
                         callback([NSNull(), resourceObject])
                     }
                 }
+            } else {
+                callback([["code": "-100", "message": "Invalid resource type"], NSNull()])
             }
         }
     }
@@ -1209,9 +1341,11 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(isKnowledgeBaseEnabled:callback:)
     func isKnowledgeBaseEnabled(_ type: String, callback: @escaping RCTResponseSenderBlock) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                let enabled = ZohoSalesIQ.KnowledgeBase.isEnabled(.articles)
+            if let resourceType = self.getResourceType(type) {
+                let enabled = ZohoSalesIQ.KnowledgeBase.isEnabled(resourceType)
                 callback([enabled])
+            } else {
+                callback([false])
             }
         }
     }
@@ -1243,8 +1377,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(openKnowledgeBase:id:callback:)
     func openKnowledgeBase(_ type: String, articleID: String, callback: @escaping RCTResponseSenderBlock) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.open(.articles, id: articleID) { success, error in
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.open(resourceType, id: articleID) { success, error in
                     let succeeded = NSNumber(value: success)
                     if let error = error {
                         let errorDictionary = RNZohoSalesIQMobilisten.getSIQErrorObject(siqError: error)
@@ -1253,6 +1387,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
                         callback([NSNull(), succeeded])
                     }
                 }
+            } else {
+                callback([["code": "-100", "message": "Invalid resource type"], NSNull()])
             }
         }
     }
@@ -1360,6 +1496,14 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
                         completion(fields)
                     }
                 }
+            } else if eventName == "triggerDisplayFieldsResponse" { // No I18N
+                if let payload = values.first as? [String: Any],
+                   let requestId = payload["requestId"] as? String { // No I18N
+                    let fields = payload["fields"] as? [String: Any] ?? [:] // No I18N
+                    if let completion = self.pendingTriggerDisplayFieldsCompletions.removeValue(forKey: requestId) {
+                        completion(fields)
+                    }
+                }
             }
         }
     }
@@ -1451,8 +1595,8 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     @objc(setKnowledgeBaseVisibility:shouldShow:)
     func setKnowledgeBaseVisibility(_ type: String, enable: Bool) {
         RNZohoSalesIQMobilisten.mainThread {
-            if type == self.RESOURCE_ARTICLES {
-                ZohoSalesIQ.KnowledgeBase.setVisibility(.articles, enable: enable)
+            if let resourceType = self.getResourceType(type) {
+                ZohoSalesIQ.KnowledgeBase.setVisibility(resourceType, enable: enable)
             }
         }
     }
@@ -1949,6 +2093,34 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         }
     }
 
+    @objc(setTriggerDataProvider:)
+    func setTriggerDataProvider(_ config: NSDictionary) {
+        RNZohoSalesIQMobilisten.mainThread {
+            self.isTriggerDisplayFieldsEnabled = config["displayFieldsEnabled"] as? Bool ?? false
+
+            if self.isTriggerDisplayFieldsEnabled {
+                ZohoSalesIQ.Trigger.delegate = self
+            } else {
+                let completions = self.pendingTriggerDisplayFieldsCompletions
+                self.pendingTriggerDisplayFieldsCompletions.removeAll()
+                completions.values.forEach { $0([:]) }
+                ZohoSalesIQ.Trigger.delegate = nil
+            }
+        }
+    }
+
+    // Handles the visitor's response to a notification: a tap (a nil or default action identifier)
+    // opens the chat, and Reply, Accept, and Decline run the matching SDK action. The SDK method runs
+    // on the main actor. Resolves when the SDK calls its completion.
+    @objc(handlePushNotificationAction:userInfo:responseText:resolver:rejecter:)
+    func handlePushNotificationAction(_ actionIdentifier: String?, userInfo: [String: Any], responseText: String?, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
+        Task { @MainActor in
+            ZohoSalesIQ.handlePushNotificationAction(actionIdentifier: actionIdentifier, userInfo: userInfo, responseText: responseText) {
+                resolve(nil)
+            }
+        }
+    }
+
     @objc(unregisterAllChatActions)
     func unregisterAllChatActions() {
         RNZohoSalesIQMobilisten.mainThread {
@@ -2005,6 +2177,10 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     
     @objc(updateConfiguration:value:)
     func updateConfiguration(_ key: String, value: Any) {
+        if ANDROID_ONLY_CONFIGURATION_KEYS.contains(key) {
+            print("MobilistenPlugin - updateConfiguration: \(key) is Android only, skipped on iOS")
+            return
+        }
         guard let value = value as? [String: Any] else {
             print("Failed update Flag: \(key)")
             return
@@ -2045,10 +2221,34 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
             }
             
             if let validFlag = flag {
-                ZohoSalesIQ.updateConfigurationFlag(validFlag, value: value["value"] as Any)
+                var flagValue = value["value"] as Any
+                // The provider timeouts are in milliseconds, as on Android, and the iOS flags take seconds.
+                if validFlag == .getSecretFieldsTimeout || validFlag == .getDisplayFieldsTimeout, let millis = flagValue as? NSNumber {
+                    flagValue = millis.doubleValue / 1000
+                }
+                ZohoSalesIQ.updateConfigurationFlag(validFlag, value: flagValue)
             } else {
                 print("Invalid Flag type: \(key)")
             }
+        }
+    }
+
+    // Sets a SalesIQTimeoutType timeout. JS passes milliseconds, as on Android, and the iOS flags take
+    // seconds.
+    @objc(setTimeoutDuration:millis:)
+    func setTimeoutDuration(_ type: String, millis: Double) {
+        let flag: MobilistenFlag
+        switch type {
+        case "SECRET_FIELDS":
+            flag = .getSecretFieldsTimeout
+        case "DISPLAY_FIELDS":
+            flag = .getDisplayFieldsTimeout
+        default:
+            print("MobilistenPlugin - setTimeout: unknown timeout type \(type)")
+            return
+        }
+        RNZohoSalesIQMobilisten.mainThread {
+            ZohoSalesIQ.updateConfigurationFlag(flag, value: millis / 1000)
         }
     }
 
@@ -2069,6 +2269,7 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
             case "HOMEPAGE_WIDGET_CHAT": widgetType = .chat
             case "HOMEPAGE_WIDGET_CALL": widgetType = .call
             case "HOMEPAGE_WIDGET_ARTICLES": widgetType = .articles
+            case "HOMEPAGE_WIDGET_FAQS": widgetType = .faq
             case "HOMEPAGE_WIDGET_PREVIOUS_CONVERSATION": widgetType = .previousConversation
             case "HOMEPAGE_WIDGET_IMAGE_CARD": widgetType = .imageCard
             case "HOMEPAGE_WIDGET_VIDEO_CARD": widgetType = .videoCard
@@ -2088,9 +2289,15 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
     func presentSDK(_ screenMap: [String: Any], showHomepage: Bool, resolve: @escaping RCTPromiseResolveBlock, rejecter reject: @escaping RCTPromiseRejectBlock) {
         RNZohoSalesIQMobilisten.mainThread {
             guard let screenType = screenMap["screenType"] as? String else {
-                // No screen provided: open the SDK's default UI.
-                ZohoSalesIQ.Chat.show()
-                resolve(true)
+                // No screen provided: open the SDK the way a launcher tap does, as Android's
+                // present(null) does. Android ignores showHomepage here, so iOS uses the SDK default.
+                ZohoSalesIQ.present(nil, showHomepage: true) { error, success in
+                    if let error = error {
+                        reject("\(error.code)", error.message, nil)
+                    } else {
+                        resolve(success)
+                    }
+                }
                 return
             }
 
@@ -2117,7 +2324,19 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
 
             case "knowledgeBase":
                 let id = screenMap["id"] as? String
-                screen = ZSIQKnowledgeBase(type: .articles, id: id)
+                switch screenMap["resourceType"] as? String {
+                case "both":
+                    // The iOS SDK opens one resource type at a time, so the combined Articles and FAQs
+                    // screen is Android only for now. The iOS SDK team is adding it: map "both" to the
+                    // native screen when it ships.
+                    reject("-1006", "The combined Knowledge Base screen (both) is not available on iOS yet. Open articles or faqs instead.", nil)
+                    return
+                case "faqs":
+                    screen = ZSIQKnowledgeBase(type: .faqs, id: id)
+                default:
+                    // Any other value opens articles, as on Android.
+                    screen = ZSIQKnowledgeBase(type: .articles, id: id)
+                }
 
             default:
                 reject("-1", "Unknown screenType: \(screenType)", nil)
@@ -2184,11 +2403,6 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
 
     // MARK: - Chat offline messages
 
-    @objc(allowChatInOfflineMode:)
-    func allowChatInOfflineMode(_ allow: Bool) {
-        // Android only: the iOS native SDK does not expose an allowChatInOfflineMode API.
-    }
-
     @objc(setChatOfflineMessage:)
     func setChatOfflineMessage(_ message: String?) {
         RNZohoSalesIQMobilisten.mainThread {
@@ -2214,15 +2428,15 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         // Note: The iOS native SDK does not expose a language-fallback parameter;
         // shouldFallbackToDefaultLanguage is Android-only and is ignored here.
         RNZohoSalesIQMobilisten.mainThread {
-            guard type == self.RESOURCE_ARTICLES else {
+            guard let resourceType = self.getResourceType(type) else {
                 reject("-100", "Invalid resource type", nil)
                 return
             }
-            ZohoSalesIQ.KnowledgeBase.getSingleResource(.articles, id: articleID) { success, error, resource in
+            ZohoSalesIQ.KnowledgeBase.getSingleResource(resourceType, id: articleID) { success, error, resource in
                 if let error = error {
                     reject("\(error.code)", error.message, nil)
                 } else if let resource = resource {
-                    resolve(RNZohoSalesIQMobilisten.getResourceObject(resource: resource))
+                    resolve(RNZohoSalesIQMobilisten.getResourceObject(resource: resource, type: resourceType))
                 } else {
                     resolve(NSNull())
                 }
@@ -2235,15 +2449,15 @@ class RNZohoSalesIQMobilisten: RCTEventEmitter, ZohoSalesIQDelegate, ZohoSalesIQ
         // Note: The iOS native SDK does not expose includeChildCategoryResources;
         // the flag is Android-only and is ignored here.
         RNZohoSalesIQMobilisten.mainThread {
-            guard type == self.RESOURCE_ARTICLES else {
+            guard let resourceType = self.getResourceType(type) else {
                 reject("-100", "Invalid resource type", nil)
                 return
             }
-            ZohoSalesIQ.KnowledgeBase.getResources(.articles, departmentId: departmentId, parentCategoryId: parentCategoryId, searchKey: searchKey, page: Int(page), limit: Int(limit)) { success, error, resources, moreDataAvailable in
+            ZohoSalesIQ.KnowledgeBase.getResources(resourceType, departmentId: departmentId, parentCategoryId: parentCategoryId, searchKey: searchKey, page: Int(page), limit: Int(limit)) { success, error, resources, moreDataAvailable in
                 if let error = error {
                     reject("\(error.code)", error.message, nil)
                 } else {
-                    let resourceArray = RNZohoSalesIQMobilisten.getResourceList(resources: resources ?? [])
+                    let resourceArray = RNZohoSalesIQMobilisten.getResourceList(resources: resources ?? [], type: resourceType)
                     resolve(["resources": resourceArray, "moreDataAvailable": moreDataAvailable])
                 }
             }

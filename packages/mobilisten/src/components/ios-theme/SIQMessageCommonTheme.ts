@@ -25,6 +25,7 @@ export class SIQMessageCommonTheme {
   outgoingDeletedMessageColor = 'null';
   deletingMessageTitleColor = 'null';
   deliveryStatusIconColor = 'null';
+  // The key that the bundled iOS SDK (11.1.0) reads, so it is the one sent to it.
   repliedMessageHighLightColor = 'null';
   incomingMessageReplyIconColor = 'null';
   outgoingMessageReplyIconColor = 'null';
@@ -32,4 +33,12 @@ export class SIQMessageCommonTheme {
   outgoingProgressButton = new SIQProgressButtonTheme();
   outgoingRepliedMessage = new SIQReplyViewTheme();
   incomingRepliedMessage = new SIQReplyViewTheme();
+
+  /** The highlight color of a replied message. */
+  get repliedMessageHighlightColor(): string {
+    return this.repliedMessageHighLightColor;
+  }
+  set repliedMessageHighlightColor(color: string) {
+    this.repliedMessageHighLightColor = color;
+  }
 }

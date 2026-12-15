@@ -1,4 +1,5 @@
 import type { ZSIQWrapperTypes, SalesIQData } from '../types/ZSIQWrapperTypes';
+import type { SalesIQTimeoutType } from '../types/SalesIQTimeoutType';
 import { Dimensions, Platform } from 'react-native'; //No I18N
 import RNZohoSalesIQ, { RNZohoSalesIQEmitter } from '../commons/utils';
 import {
@@ -19,6 +20,8 @@ import type { ChatTypes } from './chat/types/Chat';
 import { ZSIQLogger } from './logger';
 import { ZSIQConversationAPI } from './conversation';
 import { ZSIQConversationTypes } from './conversation/types/Conversation';
+import { ZSIQTrigger } from './trigger';
+import type { ZSIQTriggerTypes } from './trigger/types/Trigger';
 import { ZSIQHomepage } from './homepage';
 import type { ZSIQHomepageTypes } from './homepage/types/Homepage';
 import { ZSIQTracking } from './tracking';
@@ -37,11 +40,11 @@ import {
 // const emitter = new NativeEventEmitter(RNZohoSalesIQ);
 
 /**
- * The root SalesIQ Mobilisten object, exported as `ZohoSalesIQ`. It is the single entry
- * point to the SDK: initialization plus the namespaced modules — `Chat`, `Conversation`,
- * `Visitor`, `Notification`, `Launcher`, `KnowledgeBase`, `Homepage`, `HelpCenter`,
- * `Tracking`, `Logger` and `ChatActions` — along with the chat-status, launcher-mode and
- * event-name constants.
+ * The main object of the SDK, exported as `ZohoSalesIQ`. It is the only entry point to the SDK.
+ * It provides initialization and the modules `Chat`, `Conversation`, `Trigger`, `Visitor`,
+ * `Notification`, `Launcher`, `KnowledgeBase`, `Homepage`, `HelpCenter`, `Tracking`, `Logger`, and
+ * `ChatActions`.
+ * It also holds the constants for chat status, launcher mode, and event names.
  */
 export const ZSIQWrapper = {
   ...ZSIQConstants,
@@ -260,6 +263,10 @@ export const ZSIQWrapper = {
     RNZohoSalesIQ.updateConfiguration(configuration, payload);
   },
 
+  setTimeout: function (type: SalesIQTimeoutType, millis: number) {
+    RNZohoSalesIQ.setTimeoutDuration(type, millis);
+  },
+
   refreshData: function (data: SalesIQData): Promise<void> {
     // Normalize input once so both platforms receive identical values:
     // canonicalize the type casing (native Android matches exact-case).
@@ -279,6 +286,7 @@ export const ZSIQWrapper = {
   ...ZSIQLauncher,
   ...ZSIQKnowledgeBase,
   ...ZSIQConversationAPI,
+  ...ZSIQTrigger,
   ...ZSIQHomepage,
   ...ZSIQTracking,
   ...ZSIQChatActions,
@@ -293,6 +301,7 @@ export const ZSIQWrapper = {
   ZSIQLauncherTypes &
   ZSIQKnowledgeBaseTypes &
   ZSIQConversationTypes &
+  ZSIQTriggerTypes &
   ZSIQHomepageTypes &
   ZSIQTrackingTypes &
   ZSIQChatActionsTypes &

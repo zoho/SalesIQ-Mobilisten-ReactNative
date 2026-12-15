@@ -2,31 +2,31 @@ import { CommunicationMode } from '../../core/enums/salesiq_core_enums';
 
 /* ----------  Department  ---------- */
 /**
- * Common fields shared by every {@link SalesIQDepartment} variant.
+ * The fields that every kind of {@link SalesIQDepartment} has.
  */
 interface SalesIQDepartmentBase {
-  /** Whether the department currently has operators available to attend conversations. */
+  /** Whether the department has operators who are available to attend conversations now. */
   available?: boolean;
-  /** The modes of communication (chat, call, or both) supported by the department. */
+  /** The modes of communication that the department supports, which are chat, call, or both. */
   communicationMode: CommunicationMode;
 }
 
 /**
  * A department that a chat or call can be routed to.
  *
- * At least one of `id` or `name` must be provided to identify the department; the
- * other is optional.
+ * To identify the department, provide at least one of `id` or `name`. The
+ * other one is optional.
  */
 export type SalesIQDepartment =
   | (SalesIQDepartmentBase & {
-      /** The department's unique identifier. */
+      /** The unique ID of the department. */
       id: string;
-      /** The department's display name. */
+      /** The display name of the department. */
       name?: string;
     })
   | (SalesIQDepartmentBase & {
-      /** The department's display name. */
+      /** The display name of the department. */
       name: string;
-      /** The department's unique identifier. */
+      /** The unique ID of the department. */
       id?: string;
     });

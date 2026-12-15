@@ -10,20 +10,20 @@ import {
 import { EmitterSubscription } from 'react-native/Libraries/vendor/emitter/EventEmitter';
 
 /**
- * Represents an error returned by a callback.
+ * Represents an error that a callback returns.
  */
 export type CallbackError = {
-  /** Error code, if available. */
+  /** The error code, if there is one. */
   code?: string | number;
-  /** Error message describing the issue. */
+  /** The error message that describes the problem. */
   message?: string;
 };
 
 export interface ZSIQCallsWrapperTypes {
   /**
-   * Initializes the Zoho SalesIQ Mobilisten Call module on iOS.
+   * Initializes the Calls module of the Zoho SalesIQ SDK (Mobilisten) on iOS.
    *
-   * Required: This must be called before using the `ZohoSalesIQ.initWithCallback` API
+   * Required: Call this method before you call `ZohoSalesIQ.initialize`.
    *
    * On Android, this method has no effect.
    *
@@ -31,46 +31,46 @@ export interface ZSIQCallsWrapperTypes {
    */
   initialiseForiOS: () => void;
   /**
-   * Checks if the call feature is enabled.
-   * @returns Promise resolving to true if enabled, false otherwise.
+   * Checks whether the call feature is turned on.
+   * @returns A Promise that resolves to true if the feature is on, or to false otherwise.
    */
   isEnabled: () => Promise<boolean>;
 
   /**
-   * Gets the current active call ID.
-   * @returns Promise resolving to the call ID or null if no call is active.
+   * Returns the ID of the active call.
+   * @returns A Promise that resolves to the call ID, or to null if no call is active.
    */
   getCurrentCallId: () => Promise<string | null>;
 
   /**
-   * Gets the current call state.
-   * @returns Promise resolving to the current SalesIQCallState or null.
+   * Returns the current state of the call.
+   * @returns A Promise that resolves to the current SalesIQCallState, or to null.
    */
   getCurrentCallState: () => Promise<SalesIQCallState | null>;
 
   /**
-   * Switches the call UI to full screen mode.
+   * Shows the call UI in full screen mode.
    */
   enterFullScreenMode: () => void;
 
   /**
-   * Switches the call UI to floating view mode.
+   * Shows the call UI in floating view mode.
    */
   enterFloatingViewMode: () => void;
 
   /**
-   * Sets the call screen title for online and offline states.
-   * @param onlineTitle Title to display when online.
-   * @param offlineTitle Title to display when offline.
+   * Sets the title of the call screen, with one title for when operators are online and one for when they are offline.
+   * @param onlineTitle The title to show when operators are online.
+   * @param offlineTitle The title to show when operators are offline.
    */
   setTitle: (onlineTitle: string | null, offlineTitle: string | null) => void;
 
   /**
    * Starts a new call or resumes an existing one.
-   * @param id Optional call ID to start/resume.
-   * @param displayActiveCall Whether to display the active call UI.
-   * @param attributes Optional conversation attributes.
-   * @returns Promise resolving to the SalesIQConversation or null.
+   * @param id The ID of the call to start or resume. This is optional.
+   * @param displayActiveCall Whether to show the UI of the active call.
+   * @param attributes The attributes of the conversation. This is optional.
+   * @returns A Promise that resolves to the SalesIQConversation, or to null.
    */
   start: (
     id?: string | null,
@@ -80,44 +80,44 @@ export interface ZSIQCallsWrapperTypes {
 
   /**
    * Ends the current call.
-   * @returns Promise resolving to the ended SalesIQConversation or null.
+   * @returns A Promise that resolves to the SalesIQConversation of the ended call, or to null.
    */
   end: () => Promise<SalesIQConversation | null>;
 
   /**
-   * Sets reply messages for Android incoming calls.
-   * @param messages Array of reply message strings.
+   * Sets the reply messages for incoming calls on Android.
+   * @param messages An array of reply messages.
    */
   setAndroidReplyMessages: (messages: string[]) => void;
 
   /**
-   * Sets the visibility of a call component.
-   * @param component The call component to show/hide.
-   * @param isVisible Whether the component should be visible.
+   * Shows or hides a part of the call UI.
+   * @param component The part of the call UI to show or hide.
+   * @param isVisible Whether to show the part.
    */
   setVisibility: (component: CallComponent, isVisible: boolean) => void;
 
   /**
-   * Gets the list of all SalesIQ conversations.
-   * @returns Promise resolving to an array of SalesIQConversation objects.
+   * Returns all the SalesIQ conversations.
+   * @returns A Promise that resolves to an array of SalesIQConversation objects.
    */
   getList: () => Promise<SalesIQConversation[]>;
 
   /**
-   * Sets the icon for CallKit (iOS call UI).
-   * @param icon Base64 string or asset name for the icon.
+   * Sets the icon for CallKit, which is the call UI of iOS.
+   * @param icon A Base64 string or the asset name of the icon.
    */
   setCallKitIcon: (icon: string) => void;
 
   /**
-   * Enables VoIP push notifications for calls using the given PushKit token.
+   * Turns on VoIP push notifications for calls with the given PushKit token.
    *
-   * Note: iOS only. On Android, call notifications are delivered through FCM
-   * (see `ZohoSalesIQ.Notification.registerPush`), so this API has no effect.
+   * Note: This works only on iOS. On Android, call notifications arrive through FCM,
+   * which you set up with `ZohoSalesIQ.Notification.registerPush`. So this API has no effect on Android.
    *
-   * @param token The PushKit VoIP device token.
+   * @param token The PushKit VoIP token of the device.
    * @param isTestDevice Whether the device is a test device.
-   * @param mode The APNs mode — 'sandbox' or 'production'. Defaults to 'production'.
+   * @param mode The APNs mode, which is 'sandbox' or 'production'. The default is 'production'.
    */
   enableVoIP: (
     token: string,
@@ -126,39 +126,39 @@ export interface ZSIQCallsWrapperTypes {
   ) => void;
 
   /**
-   * Handles an incoming VoIP push notification payload received via PushKit.
+   * Handles the payload of an incoming VoIP push notification that arrived through PushKit.
    *
-   * Note: iOS only. On Android this API has no effect and the returned promise resolves immediately.
+   * Note: This works only on iOS. On Android, this API has no effect, and the promise resolves right away.
    *
-   * ⚠️ **Warning — CallKit timing (iOS 13+).** When a VoIP push arrives, iOS requires an incoming call to
-   * be reported to CallKit **synchronously**, inside the native PushKit callback
-   * (`pushRegistry(_:didReceiveIncomingPushWith:for:completion:)`), before that callback returns. Calling
-   * this API from JavaScript in response to a VoIP push is **not guaranteed to meet that deadline** —
-   * especially on a **cold start from a killed app**, where booting the React Native runtime (~1–3 s)
-   * exceeds the same-callback contract. Missing it causes iOS to **terminate the app** and, on repeated
-   * misses, **stop delivering VoIP pushes** to it entirely.
+   * **Warning: CallKit timing on iOS 13 and later.** When a VoIP push arrives, iOS requires your app to report the incoming call
+   * to CallKit **synchronously**. You must report it inside the native PushKit callback,
+   * `pushRegistry(_:didReceiveIncomingPushWith:for:completion:)`, before that callback returns.
+   * If you call this API from JavaScript when a VoIP push arrives, it is **not guaranteed to meet that deadline**.
+   * This is most likely on a **cold start of an app that was closed**, where the React Native runtime takes about one to three seconds to start.
+   * That is longer than iOS allows. If the app misses the deadline, iOS **terminates the app**.
+   * If it misses the deadline again and again, iOS **stops delivering VoIP pushes** to it.
    *
-   * **Recommended:** handle VoIP natively in your `AppDelegate` (forward the payload to the SDK there), as
-   * the SalesIQ sample app does. This JavaScript API is provided only as a convenience for integrators who
-   * already own a native PushKit→JS bridge and understand the timing requirement — **correct and safe usage
-   * is the integrator's responsibility.**
+   * **Recommended:** Handle VoIP natively in your `AppDelegate`, and pass the payload to the SDK there, as
+   * the SalesIQ sample app does. This JavaScript API is only a convenience for developers who
+   * already have a native bridge from PushKit to JavaScript and understand the timing requirement. **You are responsible
+   * for using it correctly and safely.**
    *
-   * @param info The VoIP notification payload.
-   * @returns A promise that resolves once the SDK has processed the notification.
+   * @param info The payload of the VoIP notification.
+   * @returns A promise that resolves when the SDK has processed the notification.
    */
   handleVOIPNotificationAction: (info: Record<string, any>) => Promise<void>;
 
   /**
-   * Adds a listener for call-related events.
-   * @param callback Function called with event data when an event occurs.
-   * @returns EmitterSubscription for managing the listener.
+   * Adds a listener for call events.
+   * @param callback The function that is called with the event data when an event occurs.
+   * @returns An EmitterSubscription that you use to manage the listener.
    */
   addListener: (
     callback: (callbackData: Listeners) => void
   ) => EmitterSubscription;
 
   /**
-   * Event types for listeners.
+   * The event types for listeners.
    */
   Event: typeof ListenerEvent;
 }

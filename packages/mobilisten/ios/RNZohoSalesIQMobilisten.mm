@@ -24,7 +24,7 @@ RCT_EXTERN_METHOD(getChat:(NSString *)chatId callback:(RCTResponseSenderBlock)ca
 RCT_EXTERN_METHOD(getChatUnreadCount:(RCTResponseSenderBlock)callback);
 RCT_EXTERN_METHOD(getChats:(RCTResponseSenderBlock)listCallback);
 RCT_EXTERN_METHOD(getChatsWithFilter:(NSString *)filter listCallback:(RCTResponseSenderBlock)listCallback);
-RCT_EXTERN_METHOD(getChatsList:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
+RCT_EXTERN_METHOD(getChatsList:(nullable NSString *)status resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
 RCT_EXTERN_METHOD(getDepartments:(RCTResponseSenderBlock)departmentCallback);
 RCT_EXTERN_METHOD(getKnowledgeBaseCategories:(NSString *)type departmentID:(NSString *)departmentID parentCategoryID:(NSString *)parentCategoryID callback:(RCTResponseSenderBlock)callback);
 RCT_EXTERN_METHOD(getKnowledgeBaseResourceDepartments:(RCTResponseSenderBlock)callback);
@@ -95,6 +95,7 @@ RCT_EXTERN_METHOD(writeLogForiOS:(NSString *)message logLevel:(NSString *)logLev
 RCT_EXTERN_METHOD(registerLocalizationFile:(NSString *)name);
 RCT_EXTERN_METHOD(reRegisterPush);
 RCT_EXTERN_METHOD(updateConfiguration:(NSString*)key value:(id)value);
+RCT_EXTERN_METHOD(setTimeoutDuration:(NSString *)type millis:(double)millis);
 
 RCT_EXTERN_METHOD(fetchDepartments:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
 RCT_EXTERN_METHOD(setAttributes:(NSDictionary *)attributes resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
@@ -113,8 +114,9 @@ RCT_EXTERN_METHOD(helpCenterAsk:(nullable NSString *)question resolver:(RCTPromi
 RCT_EXTERN_METHOD(disablePush:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
 RCT_EXTERN_METHOD(refreshData:(NSDictionary *)data resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
 RCT_EXTERN_METHOD(setDataProvider:(NSDictionary *)config);
+RCT_EXTERN_METHOD(setTriggerDataProvider:(NSDictionary *)config);
+RCT_EXTERN_METHOD(handlePushNotificationAction:(nullable NSString *)actionIdentifier userInfo:(NSDictionary *)userInfo responseText:(nullable NSString *)responseText resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
 RCT_EXTERN_METHOD(setUriScheme:(NSDictionary *)scheme);
-RCT_EXTERN_METHOD(allowChatInOfflineMode:(BOOL)allow);
 RCT_EXTERN_METHOD(setChatOfflineMessage:(nullable NSString *)message);
 RCT_EXTERN_METHOD(getBadgeCount:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);
 RCT_EXTERN_METHOD(getKnowledgeBaseSingleResourceWithLanguageFallback:(NSString *)type id:(NSString *)id shouldFallbackToDefaultLanguage:(BOOL)shouldFallbackToDefaultLanguage resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject);

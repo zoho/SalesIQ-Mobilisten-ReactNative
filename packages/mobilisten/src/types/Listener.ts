@@ -2,61 +2,61 @@ import type { SalesIQChat } from '../components/chat/types/SalesIQChat';
 import type { ResourceType } from '../components/knowledgebase/types/KnowledgeBase';
 
 /**
- * The event names dispatched by the SalesIQ SDK. Pass a value from this enum to
- * {@link ZSIQWrapperTypes.sendEvent ZohoSalesIQ.sendEvent()} or match against it inside a
- * listener callback to identify which SDK event was triggered.
+ * The names of the events that the SDK sends. Pass a value of this enum to
+ * {@link ZSIQWrapperTypes.sendEvent ZohoSalesIQ.sendEvent()}. You can also compare it in a
+ * listener callback to find out which event of the SDK was triggered.
  */
 export enum ListenerEvent {
   /**
-   * Invoked when the user opens the SDK.
+   * Called when the visitor opens the SDK.
    */
   SUPPORT_OPENED = 'EVENT_SUPPORT_OPENED',
 
   /**
-   * Invoked when the user closes the SDK.
+   * Called when the visitor closes the SDK.
    */
   SUPPORT_CLOSED = 'EVENT_SUPPORT_CLOSED',
 
   /**
-   * Invoked when any of the operators are online.
+   * Called when at least one operator is online.
    */
   OPERATORS_ONLINE = 'EVENT_OPERATORS_ONLINE',
 
   /**
-   * Invoked when all the operators are offline.
+   * Called when every operator is offline.
    */
   OPERATORS_OFFLINE = 'EVENT_OPERATORS_OFFLINE',
 
   /**
-   * Invoked when the visitor's IP is blocked.
+   * Called when the IP address of the visitor is blocked.
    */
   VISITOR_IPBLOCKED = 'EVENT_VISITOR_IPBLOCKED',
 
   /**
-   * Invoked when the visitor's registration is failed due to data corruption
-   * or any other failures.
+   * Called when the registration of the visitor fails because of corrupted data
+   * or any other error.
    */
   VISITOR_REGISTRATION_FAILURE = 'EVENT_VISITOR_REGISTRATION_FAILURE',
 
   /**
-   * This event allows you to open a URL when invoked. When using this event followed by a URL, this will open the mentioned URL.
+   * Opens a URL. Send this event followed by a URL, and the SDK opens that URL.
    */
   OPEN_URL = 'EVENT_OPEN_URL',
 
   /**
-   * This event will complete the chat action as a success or failure, with or without a message
+   * Completes a chat action as a success or a failure, with or without a message.
    */
   COMPLETE_CHAT_ACTION = 'EVENT_COMPLETE_CHAT_ACTION',
 
   /**
-   * This event is called when the application should re-register the push notification.
+   * Called when your app should register for push notifications again.
    */
   RE_REGISTER_PUSH = 'RE_REGISTER_PUSH',
 }
 
 /**
- * The payload delivered to a {@link ZSIQWrapperTypes.addListener ZohoSalesIQ.addListener()}
- * callback, identifying which event fired and carrying any associated data.
+ * The data that a {@link ZSIQWrapperTypes.addListener ZohoSalesIQ.addListener()} callback
+ * receives. It names the event that was triggered and holds the data of the event.
  */
 export type Listeners = {
   /** The name of the event that was triggered. */
@@ -68,248 +68,248 @@ export type Listeners = {
     | ListenerEvent.VISITOR_REGISTRATION_FAILURE
     | ListenerEvent.VISITOR_IPBLOCKED
     | ListenerEvent.RE_REGISTER_PUSH;
-  /** The event payload; `null` for events that carry no additional data. */
+  /** The data of the event. It is `null` for events that have no extra data. */
   body?: null;
 };
 
 /**
- * The legacy map of event-name string constants used with the removed
+ * The old map of event name constants for the removed
  * {@link ZSIQWrapperTypes.addEventListener addEventListener()} API. Use the {@link ListenerEvent}
- * enum with the scoped `addListener` APIs instead.
+ * enum with the `addListener` API of each module instead.
  * @deprecated
  */
 export type ZSIQListenerEventsType = {
   /**
-   * Invoked when the user opens the SDK.
+   * Called when the visitor opens the SDK.
    * @deprecated
    */
   EVENT_SUPPORT_OPENED: string;
 
   /**
-   * Invoked when the user closes the SDK.
+   * Called when the visitor closes the SDK.
    * @deprecated
    */
   EVENT_SUPPORT_CLOSED: string;
 
   /**
-   * Invoked when the visitor's IP is blocked.
+   * Called when the IP address of the visitor is blocked.
    * @deprecated
    */
   EVENT_VISITOR_IPBLOCKED: string;
 
   /**
-   * Invoked when any of the operators are online.
+   * Called when at least one operator is online.
    * @deprecated
    */
   EVENT_OPERATORS_ONLINE: string;
 
   /**
-   * Invoked when all the operators are offline.
+   * Called when every operator is offline.
    * @deprecated
    */
   EVENT_OPERATORS_OFFLINE: string;
 
   /**
-   * Invoked when a chat window is opened.
+   * Called when a chat window opens.
    * @deprecated
    */
   EVENT_CHATVIEW_OPENED: string;
 
   /**
-   * Invoked when a chat window is closed.
+   * Called when a chat window closes.
    * @deprecated
    */
   EVENT_CHATVIEW_CLOSED: string;
 
   /**
-   * Invoked when a chat is initiated.
+   * Called when a chat starts.
    * @param visitorChat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_CHAT_OPENED: string;
 
   /**
-   * Invoked when a chat is ended.
+   * Called when a chat ends.
    * @param visitorChat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_CHAT_CLOSED: string;
 
   /**
-   * Invoked when a chat is reopened.
+   * Called when a chat is reopened.
    * @param visitorChat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_CHAT_REOPENED: string;
 
   /**
-   * Invoked when a chat is picked up.
+   * Called when an operator picks up a chat.
    * @param visitorChat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_CHAT_ATTENDED: string;
 
   /**
-   * Invoked when a chat is missed.
+   * Called when a chat is missed.
    * @param visitorChat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_CHAT_MISSED: string;
 
   /**
-   * Invoked when the position in the queue of a queued chat changes.
+   * Called when the queue position of a waiting chat changes.
    * @param visitorChat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_CHAT_QUEUE_POSITION_CHANGED: string;
 
   /**
-   * Invoked when the unread count is changed.
+   * Called when the number of unread messages changes.
    * @deprecated
    */
   EVENT_CHAT_UNREAD_COUNT_CHANGED: string;
 
   /**
-   * Invoked when feedback is given by the visitor.
+   * Called when the visitor gives feedback.
    * @param visitorChat - {@link SalesIQChat SalesIQChat}
    * @deprecated
    */
   EVENT_FEEDBACK_RECEIVED: string;
 
   /**
-   * Invoked when a chat is rated by the visitor.
+   * Called when the visitor rates a chat.
    * @param visitorChat - {@link SalesIQChat SalesIQChat}
    * @deprecated
    */
   EVENT_RATING_RECEIVED: string;
 
   /**
-   * Invoked when a chat action is to be executed. {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-chatactions-v2.html Learn More}
+   * Called when the visitor taps an action on an operator or bot card, and the chat action needs to run. {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-chatactions-v2.html Learn More}
    * @deprecated
    */
   EVENT_PERFORM_CHATACTION: string;
 
   /**
-   * Invoked when a custom trigger is executed. {@link http://www.zoho.com/salesiq/help/developer-section/react-native-sdk-custom-trigger.html Learn More}
+   * Called when a custom trigger runs. {@link http://www.zoho.com/salesiq/help/developer-section/react-native-sdk-custom-trigger.html Learn More}
    * @deprecated
    */
   EVENT_CUSTOMTRIGGER: string;
   /**
-   * Invoked when a bot has been triggered.
+   * Called when a bot is triggered.
    *
-   * Note: Android only
+   * Note: This works only on Android.
    * @deprecated
    */
   EVENT_BOT_TRIGGER: string;
 
   /**
-   * Invoked when a URL in the chat is clicked.
+   * Called when the visitor taps a URL in the chat.
    * @param chat - {@link SalesIQChat}
    * @deprecated
    */
   EVENT_HANDLE_URL: string;
 
   /**
-   * Invoked when a resource is opened.
+   * Called when the visitor opens a resource.
    * @deprecated
    */
   EVENT_RESOURCE_OPENED: string;
 
   /**
-   * Invoked when a resource is closed.
+   * Called when the visitor closes a resource.
    * @deprecated
    */
   EVENT_RESOURCE_CLOSED: string;
 
   /**
-   * Invoked when a resource is liked.
+   * Called when the visitor likes a resource.
    * @deprecated
    */
   EVENT_RESOURCE_LIKED: string;
 
   /**
-   * Invoked when a resource is disliked.
+   * Called when the visitor dislikes a resource.
    * @deprecated
    */
   EVENT_RESOURCE_DISLIKED: string;
 
   /**
-   * Show/hide your custom launcher with the triggered boolean value.
+   * Called when your custom launcher needs to be shown or hidden, based on the boolean value of the event.
    * @deprecated
    */
   EVENT_HANDLE_CUSTOM_LAUNCHER_VISIBILITY: string;
 
   /**
-   * Invoked when the notification clicked.
+   * Called when the visitor taps a notification.
    * @deprecated
    */
   EVENT_NOTIFICATION_CLICKED: string;
 };
 
 /**
- * Launcher button properties — its positioning mode and the horizontal/vertical edges it is
- * anchored to — used when customising the launcher via
+ * The properties of the launcher button, which are its mode and the horizontal and vertical edges
+ * that it is attached to. Use them to customize the launcher with
  * {@link ZSIQWrapperTypes.setLauncherPropertiesForAndroid ZohoSalesIQ.setLauncherPropertiesForAndroid()}.
  */
 export enum LauncherProps {
-  /** Static (fixed-position) launcher mode. */
+  /** The static launcher mode, where the launcher stays in a fixed position. */
   MODE_STATIC = 1,
-  /** Floating (draggable) launcher mode. */
+  /** The floating launcher mode, where the visitor can drag the launcher. */
   MODE_FLOATING = 2,
-  /** Anchor the launcher to the left edge of the screen. */
+  /** Attaches the launcher to the left edge of the screen. */
   HORIZONTAL_LEFT = 'LAUNCHER_HORIZONTAL_LEFT',
-  /** Anchor the launcher to the right edge of the screen. */
+  /** Attaches the launcher to the right edge of the screen. */
   HORIZONTAL_RIGHT = 'LAUNCHER_HORIZONTAL_RIGHT',
-  /** Anchor the launcher to the top edge of the screen. */
+  /** Attaches the launcher to the top edge of the screen. */
   VERTICAL_TOP = 'LAUNCHER_VERTICAL_TOP',
-  /** Anchor the launcher to the bottom edge of the screen. */
+  /** Attaches the launcher to the bottom edge of the screen. */
   VERTICAL_BOTTOM = 'LAUNCHER_VERTICAL_BOTTOM',
 }
 
 /**
- * The chat status, launcher mode, action source, and resource constants exposed on the
- * `ZohoSalesIQ` object.
+ * The constants on the `ZohoSalesIQ` object for chat status, launcher mode, action source,
+ * and resource types.
  */
 export interface ZSIQConstantsTypes {
-  /** Chat status indicating the chat is open but not yet answered by an operator. */
+  /** The chat status when the chat is open, but no operator has answered it yet. */
   TYPE_OPEN: string;
-  /** Chat status indicating the chat is waiting in the queue for an operator. */
+  /** The chat status when the chat is waiting in the queue for an operator. */
   TYPE_WAITING: string;
-  /** Chat status indicating the visitor is connected to an operator. */
+  /** The chat status when the visitor is connected to an operator. */
   TYPE_CONNECTED: string;
-  /** Chat status indicating the chat conversation has ended. */
+  /** The chat status when the conversation has ended. */
   TYPE_ENDED: string;
-  /** Chat status indicating the chat has been closed. */
+  /** The chat status when the chat is closed. */
   TYPE_CLOSED: string;
-  /** Chat status indicating the chat was missed (never attended by an operator). */
+  /** The chat status when the chat is missed, because no operator attended it. */
   TYPE_MISSED: string;
 
   /**
-   * Static (fixed-position) launcher mode.
+   * The static launcher mode, where the launcher stays in a fixed position.
    * @deprecated Use {@link LauncherProps.MODE_STATIC} instead.
    */
   LAUNCHER_MODE_STATIC: string;
 
   /**
-   * Floating (draggable) launcher mode.
+   * The floating launcher mode, where the visitor can drag the launcher.
    * @deprecated Use {@link LauncherProps.MODE_FLOATING} instead.
    */
   LAUNCHER_MODE_FLOATING: string;
-  /** Identifies the origin of an action — whether it is managed by the App or by the SDK. */
+  /** Identifies whether your app or the SDK manages an action. */
   ActionSource: {
     /**
-     * Source of action will be managed by the App.
+     * Your app manages the action.
      */
     APP: string;
     /**
-     * Source of action will be managed by the Mobilisten SDK.
+     * The SDK manages the action.
      */
     SDK: string;
   };
 
-  /** The set of knowledge base resource types (see {@link ResourceType}). */
+  /** The resource types of the Knowledge Base. For the types, see {@link ResourceType}. */
   Resource: typeof ResourceType;
 }
 
-/** Internal re-export alias that surfaces {@link SalesIQChat} within this module. */
+/** An internal alias that makes {@link SalesIQChat} available in this module. */
 export type _SalesIQChat = SalesIQChat;

@@ -1,11 +1,11 @@
 /**
- * The mode(s) of communication supported by a brand or department.
+ * The modes of communication that a brand or department supports.
  */
 export enum CommunicationMode {
-  /** Only text chat is supported. */
+  /** Supports only text chat. */
   CHAT = 'CHAT',
-  /** Only calls are supported. */
+  /** Supports only voice calls. */
   CALL = 'CALL',
-  /** Both chat and calls are supported. */
+  /** Supports both chat and voice calls. */
   CHAT_AND_CALL = 'CHAT_AND_CALL',
 }

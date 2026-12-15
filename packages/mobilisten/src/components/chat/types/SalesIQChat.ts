@@ -1,12 +1,12 @@
 /**
- * The lifecycle status of a chat.
+ * The status of a chat.
  *
- * - `WAITING`   — The chat is waiting in the queue for an operator to connect.
- * - `CONNECTED` — An operator is actively attending the chat.
- * - `MISSED`    — No operator responded and the chat was missed.
- * - `CLOSED`    — The chat has been ended.
- * - `TRIGGERED` — The chat was initiated by a trigger (proactive chat).
- * - `PROACTIVE` — The chat is in a proactive, operator-initiated state.
+ * - `WAITING`: The chat is waiting in the queue for an operator.
+ * - `CONNECTED`: An operator is attending the chat.
+ * - `MISSED`: No operator answered, so the chat was missed.
+ * - `CLOSED`: The chat has ended.
+ * - `TRIGGERED`: A trigger started the chat, which makes it a proactive chat.
+ * - `PROACTIVE`: The chat is proactive, which means that an operator started it.
  */
 type ChatStatus =
   | 'WAITING'
@@ -18,63 +18,63 @@ type ChatStatus =
   | 'PROACTIVE';
 
 /**
- * Represents an active or historical visitor chat and its latest state.
+ * Represents a current or past chat of the visitor, with its latest state.
  *
- * Mirrors the native `VisitorChat` model on Android.
+ * It matches the native `VisitorChat` model on Android.
  */
 export interface SalesIQChat {
-  /** The unique identifier of the chat. */
+  /** The unique ID of the chat. */
   id?: string;
-  /** The custom conversation id supplied at chat start (e.g. an order id), if available. */
+  /** The custom conversation ID that was passed when the chat started, for example an order ID, if there is one. */
   customConversationId?: string;
   /** The number of unread messages in the chat. */
   unreadCount?: number;
-  /** Whether the current attender handling the chat is a bot. */
+  /** Whether a bot is handling the chat now. */
   isBotAttender?: boolean;
-  /** The chat's current position while waiting in the operator queue. */
+  /** The current position of the chat while it waits in the queue for an operator. */
   queuePosition?: number;
-  /** The visitor's initial question that started the chat. */
+  /** The first question of the visitor, which started the chat. */
   question?: string;
-  /** The name of the department handling the chat. */
+  /** The name of the department that handles the chat. */
   departmentName?: string;
-  /** The current lifecycle status of the chat. */
+  /** The current status of the chat. */
   status?: ChatStatus;
-  /** The text of the most recent message in the chat. */
+  /** The text of the latest message in the chat. */
   lastMessage?: string;
-  /** The display name of the sender of the most recent message. */
+  /** The display name of the sender of the latest message. */
   lastMessageSender?: string;
-  /** The time of the most recent message. */
+  /** The time of the latest message. */
   lastMessageTime?: string;
-  /** The most recent message in the chat, with full detail. */
+  /** The latest message in the chat, with all its details. */
   recentMessage?: {
-    /** The text content of the message. */
+    /** The text of the message. */
     text?: string;
-    /** The display name of the message sender. */
+    /** The display name of the sender of the message. */
     sender?: string;
-    /** The time the message was sent. */
+    /** The time when the message was sent. */
     time?: string;
     /** Whether the message has been read. */
     is_read?: string;
-    /** The file attached to the message, if any. */
+    /** The file attached to the message, if there is one. */
     file?: {
       /** The name of the file. */
       name?: string;
       /** The MIME type of the file. */
       content_type?: string;
-      /** The comment/caption associated with the file. */
+      /** The comment or caption of the file. */
       comment?: string;
-      /** The size of the file in bytes. */
+      /** The size of the file, in bytes. */
       size?: string;
     };
   };
-  /** The display name of the operator or agent handling the chat. */
+  /** The display name of the operator who handles the chat. */
   attenderName?: string;
-  /** The unique identifier of the operator or agent handling the chat. */
+  /** The unique ID of the operator who handles the chat. */
   attenderID?: string;
-  /** The email address of the operator or agent handling the chat. */
+  /** The email address of the operator who handles the chat. */
   attenderEmail?: string;
-  /** The feedback message left by the visitor for the chat. */
+  /** The feedback message that the visitor left for the chat. */
   feedback?: string;
-  /** The visitor's feedback rating for the chat (e.g. `"sad"`, `"neutral"`, `"happy"`). */
+  /** The rating that the visitor gave the chat, for example `"sad"`, `"neutral"`, or `"happy"`. */
   rating?: string;
 }

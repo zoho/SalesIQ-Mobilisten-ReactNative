@@ -1,3 +1,4 @@
+import { parseConversation } from '@react-native-zohosalesiq/mobilisten-core';
 import RNZohoSalesIQ, { RNZohoSalesIQEmitter } from '../../commons/utils';
 import type { ChatTypes } from './types/Chat';
 import { ChatListenerEvent } from './types/Listener';
@@ -62,9 +63,6 @@ export const ZSIQChats = {
       const cb = typeof callback === 'function' ? callback : () => {};
       RNZohoSalesIQ.startNewChatWithTrigger(customChatId, departmentName, cb);
     },
-    allowChatInOfflineMode: function (allow) {
-      RNZohoSalesIQ.allowChatInOfflineMode(allow);
-    },
     setOfflineMessage: function (message) {
       RNZohoSalesIQ.setChatOfflineMessage(message);
     },
@@ -74,11 +72,13 @@ export const ZSIQChats = {
     get: function (chatId, callback) {
       RNZohoSalesIQ.getChat(chatId, callback);
     },
-    // TODO: Re-implement against the current `SalesIQConversation` model — the legacy
-    // `SalesIQChat` shape is outdated. Temporarily unexposed (see types/Chat.ts).
-    // getList: function () {
-    //   return RNZohoSalesIQ.getChatsList();
-    // },
+    getList: async function (status) {
+      // The bridge converts each native chat into a SalesIQConversation map.
+      const chats = await RNZohoSalesIQ.getChatsList(status ?? null);
+      return Array.isArray(chats)
+        ? chats.map((chat: any) => parseConversation(chat))
+        : [];
+    },
     setTitle: function (online, offline) {
       RNZohoSalesIQ.setChatConversationTitle(online, offline);
     },

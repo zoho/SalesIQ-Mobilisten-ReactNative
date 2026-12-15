@@ -1,32 +1,34 @@
 /**
- * Represents the widget types available on the SalesIQ Homepage.
+ * Represents the widget types on the SalesIQ homepage.
  *
- * Use with {@link ZSIQHomepageTypes.Homepage.setVisibility} to control
- * the visibility of individual homepage widgets.
+ * Use them with {@link ZSIQHomepageTypes.Homepage.setVisibility} to show or hide
+ * each homepage widget.
  */
 export enum SIQWidget {
-  /** The chat widget to start a new conversation. */
+  /** The chat widget, which starts a new conversation. */
   CHAT = 'HOMEPAGE_WIDGET_CHAT',
-  /** The call widget to initiate a support call. */
+  /** The call widget, which starts a voice call with support. */
   CALL = 'HOMEPAGE_WIDGET_CALL',
-  /** The knowledge base articles widget. */
+  /** The widget for Knowledge Base articles. */
   ARTICLES = 'HOMEPAGE_WIDGET_ARTICLES',
-  /** The widget displaying previous chat and call history. */
+  /** The widget for Knowledge Base FAQs. */
+  FAQS = 'HOMEPAGE_WIDGET_FAQS',
+  /** The widget that shows the history of previous chats and calls. */
   PREVIOUS_CONVERSATION = 'HOMEPAGE_WIDGET_PREVIOUS_CONVERSATION',
-  /** A card displaying a promotional or informational image. */
+  /** A card that shows a promotional or informational image. */
   IMAGE_CARD = 'HOMEPAGE_WIDGET_IMAGE_CARD',
-  /** A card displaying a promotional or informational video. */
+  /** A card that shows a promotional or informational video. */
   VIDEO_CARD = 'HOMEPAGE_WIDGET_VIDEO_CARD',
 }
 
 export interface ZSIQHomepageTypes {
-  /** Namespace for the SalesIQ Homepage — enabling it and controlling the visibility of individual widgets. */
+  /** Provides the APIs for the SalesIQ homepage. With them, you can turn on the homepage and show or hide each widget. */
   Homepage: {
     /**
-     * Controls the visibility of individual widgets on the SalesIQ Homepage.
+     * Shows or hides a widget on the SalesIQ homepage.
      *
-     * @param widget - The widget type to control. Use {@link SIQWidget} values.
-     * @param visible - `true` to show the widget, `false` to hide it.
+     * @param widget - The widget type to show or hide. Use a {@link SIQWidget} value.
+     * @param visible - `true` to show the widget, or `false` to hide it.
      *
      * @example
      * ```ts
@@ -37,17 +39,17 @@ export interface ZSIQHomepageTypes {
      * ZohoSalesIQ.Homepage.setVisibility(SIQWidget.ARTICLES, true);
      * ```
      *
-     * @see {@link SIQWidget} for all available widget types.
+     * @see {@link SIQWidget} for all the widget types.
      */
     setVisibility: (widget: SIQWidget, visible: boolean) => void;
 
     /**
-     * Enables or disables the entire SalesIQ Homepage.
+     * Turns the whole SalesIQ homepage on or off.
      *
-     * When disabled, the homepage will not be displayed or accessible to users.
-     * This setting persists for the current session.
+     * When it is off, visitors cannot see or open the homepage.
+     * This setting lasts for the current session.
      *
-     * @param enabled - `true` to enable the homepage, `false` to disable it.
+     * @param enabled - `true` to turn on the homepage, or `false` to turn it off.
      *
      * @example
      * ```ts
@@ -60,7 +62,7 @@ export interface ZSIQHomepageTypes {
      */
     setEnabled: (enabled: boolean) => void;
 
-    /** Available widget types for use with {@link setVisibility}. */
+    /** The widget types that you can use with {@link setVisibility}. */
     Widget: typeof SIQWidget;
   };
 }

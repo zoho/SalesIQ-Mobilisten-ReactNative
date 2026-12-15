@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "Mobilisten Demo",
+    "slug": "mobilisten-expo-sample",
+    "version": "1.0.0",
+    "scheme": "mobilistenexpo",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "android": {
+      "package": "com.zoho.salesiq.mobilisten.showcase",
+      "permissions": [
+        "android.permission.INTERNET",
+        "android.permission.SCHEDULE_EXACT_ALARM",
+        "android.permission.USE_EXACT_ALARM",
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.FOREGROUND_SERVICE_PHONE_CALL",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.MANAGE_OWN_CALLS",
+        "android.permission.BLUETOOTH_CONNECT",
+        "android.permission.USE_FULL_SCREEN_INTENT",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.VIBRATE",
+        "android.permission.ACCESS_NETWORK_STATE"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.mobilisten.development",
+      "supportsTablet": false,
+      "appleTeamId": "UBSBK9A7V2",
+      "infoPlist": {
+        "CFBundleDisplayName": "Mobilisten",
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSBluetoothAlwaysUsageDescription": "Allow access to Bluetooth so you can use a Bluetooth headset during voice calls in chat support.",
+        "NSBluetoothPeripheralUsageDescription": "Allow access to Bluetooth so you can use a Bluetooth headset during voice calls in chat support.",
+        "NSCameraUsageDescription": "Allow access to your camera so you can share photos and videos with support agents in chat.",
+        "NSLocationWhenInUseUsageDescription": "Allow access to your location so you can share it with support agents when you need location-based help in chat.",
+        "NSMicrophoneUsageDescription": "Allow access to your microphone so you can send voice messages and make voice calls with support agents in chat.",
+        "NSPhotoLibraryAddUsageDescription": "Allow access to your photo library so you can save photos and files shared by support agents in chat.",
+        "NSPhotoLibraryUsageDescription": "Allow access to your photo library so you can share photos and files with support agents in chat.",
+        "UIBackgroundModes": [
+          "remote-notification",
+          "voip"
+        ],
+        "UIAppFonts": [
+          "MaterialCommunityIcons.ttf"
+        ]
+      }
+    },
+    "plugins": [
+      "expo-dev-client",
+      [
+        "expo-notifications",
+        {
+          "mode": "development"
+        }
+      ],
+      "./plugins/withSalesIQMavenRepos.js",
+      [
+        "./plugins/withSalesIQSigning.js",
+        {
+          "teamId": "UBSBK9A7V2",
+          "profileName": "mobilistendevelopment2026"
+        }
+      ],
+      "./plugins/withSalesIQAndroid.js",
+      "./plugins/withSalesIQPush.js",
+      "./plugins/withSalesIQIconFont.js"
+    ]
+  }
+}

@@ -8,6 +8,6 @@
 #import <React/RCTEventEmitter.h>
 
 #ifdef RCT_NEW_ARCH_ENABLED
-#import "RNZohoSalesIQCallsSpec.h"
+#import <RNZohoSalesIQCallsSpec/RNZohoSalesIQCallsSpec.h>
 #endif
 

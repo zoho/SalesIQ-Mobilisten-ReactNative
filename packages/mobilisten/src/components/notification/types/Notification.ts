@@ -4,108 +4,123 @@ import type {
   NotificationListener,
 } from './Listener';
 
-/** A parsed SalesIQ push payload for a chat message notification. */
+/** The department of a chat, end chat, or call notification payload. */
+export interface SalesIQNotificationPayloadDepartment {
+  /** The unique ID of the department. */
+  id?: string;
+  /** The name of the department. */
+  name?: string;
+}
+
+/** The details of a chat message notification, like the native Android `SalesIQNotificationPayload.Chat`. */
+export interface SalesIQNotificationPayloadChat {
+  /** The text of the message. */
+  message?: string;
+  /** The ID of the sender on the other end of the chat, usually the operator or bot. */
+  userId?: string;
+  /** The ID of the chat or conversation. */
+  chatId?: string;
+  /** The display name of the sender of the message. */
+  senderName?: string;
+  /** The unique ID of the previous message. */
+  previousMessageUID?: string;
+  /** The unique ID of the message. */
+  messageUID?: string;
+  /** The ID of the sender of the message. */
+  sender?: string;
+  /** The title of the notification. */
+  title?: string;
+  /** The department of the chat. */
+  department?: SalesIQNotificationPayloadDepartment;
+}
+
+/** The details of a notification that your team sends to a previous visitor from the visitor history in SalesIQ, such as a new chat or a campaign. It can carry a title, a message, an image, and a link to open. */
+export interface SalesIQNotificationPayloadVisitorHistory {
+  /** The path of the notification image. */
+  imagePath?: string;
+  /** The link that the notification opens. */
+  targetLink?: string;
+  /** The title of the notification. */
+  title?: string;
+  /** The text of the message. */
+  message?: string;
+}
+
+/** The details of a notification about an ended chat, like the native Android `SalesIQNotificationPayload.EndChatDetails`. */
+export interface SalesIQNotificationPayloadEndChatDetails {
+  /** The text of the message. */
+  message?: string;
+  /** The ID of the operator or bot on the other end of the chat. */
+  userId?: string;
+  /** The ID of the chat or conversation. */
+  chatId?: string;
+  /** The title of the notification. */
+  title?: string;
+  /** The department of the chat. */
+  department?: SalesIQNotificationPayloadDepartment;
+}
+
+/** The call event that a call notification is about, like the native Android `SalesIQNotificationPayload.Call.Operation`. */
+export enum SalesIQNotificationPayloadCallOperation {
+  /** An incoming call. */
+  INCOMING = 'INCOMING',
+  /** A missed call. */
+  MISS = 'MISS',
+  /** A canceled call. */
+  CANCEL = 'CANCEL',
+}
+
+/** The details of a call notification, like the native Android `SalesIQNotificationPayload.Call`. This works only on Android. */
+export interface SalesIQNotificationPayloadCall {
+  /** The text content of the notification. */
+  content?: string;
+  /** The ID of the operator on the other end of the call. */
+  userId?: string;
+  /** The name of the operator on the other end of the call. */
+  userName?: string;
+  /** The ID of the chat or conversation. */
+  chatId?: string;
+  /** The title of the notification. */
+  title?: string;
+  /** The call event that this notification is about. */
+  operation: SalesIQNotificationPayloadCallOperation;
+  /** The department of the call. */
+  department?: SalesIQNotificationPayloadDepartment;
+}
+
+/** The parsed SalesIQ push payload of a chat message notification. */
 export type ChatNotificationPayloadType = {
-  /** Discriminator identifying a chat notification. */
-  type?: 'chat';
-  /** The chat notification details. */
-  payload?: {
-    /** The message text. */
-    message?: string;
-    /** The user/visitor identifier. */
-    userId?: string;
-    /** The chat/conversation identifier. */
-    chatId?: string;
-    /** The display name of the message sender. */
-    senderName?: string;
-    /** The unique identifier of the previous message. */
-    previousMessageUID?: string;
-    /** The unique identifier of the message. */
-    messageUID?: string;
-    /** The identifier of the message sender. */
-    sender?: string;
-    /** The notification title. */
-    title?: string;
-    /** The department associated with the chat. */
-    department?: {
-      /** The department's unique identifier. */
-      id?: string;
-      /** The department's name. */
-      name?: string;
-    };
-  };
+  /** The value that marks this as a chat notification. */
+  type: 'chat';
+  /** The details of the chat notification. */
+  payload: SalesIQNotificationPayloadChat;
 };
 
-/** A parsed SalesIQ push payload for a visitor-history (proactive) notification. */
+/** The SalesIQ push payload of a notification that your team sends to a previous visitor from the visitor history, such as a new chat or a campaign. */
 export type VisitorHistoryNotificationPayloadType = {
-  /** Discriminator identifying a visitor-history notification. */
-  type?: 'visitorHistory';
-  /** The visitor-history notification details. */
-  payload?: {
-    /** The path to the notification image. */
-    imagePath?: string;
-    /** The message text. */
-    message?: string;
-    /** The link the notification points to. */
-    targetLink?: string;
-    /** The notification title. */
-    title?: string;
-  };
+  /** The value that marks this as a visitor history notification. */
+  type: 'visitorHistory';
+  /** The details of the visitor history notification. */
+  payload: SalesIQNotificationPayloadVisitorHistory;
 };
 
-/** A parsed SalesIQ push payload for an end-of-chat details notification. */
+/** The parsed SalesIQ push payload of a notification with the details of an ended chat. */
 export type EndChatDetailsNotificationPayload = {
-  /** Discriminator identifying an end-chat-details notification. */
-  type?: 'endChatDetails';
-  /** The end-chat notification details. */
-  payload?: {
-    /** The message text. */
-    message: string;
-    /** The user/visitor identifier. */
-    userId: string;
-    /** The chat/conversation identifier. */
-    chatId: string;
-    /** The notification title. */
-    title: string;
-    /** The department associated with the chat. */
-    department: {
-      /** The department's unique identifier. */
-      id?: string;
-      /** The department's name. */
-      name?: string;
-    };
-  };
+  /** The value that marks this as an end chat details notification. */
+  type: 'endChatDetails';
+  /** The details of the end chat notification. */
+  payload: SalesIQNotificationPayloadEndChatDetails;
 };
 
-/** A parsed SalesIQ push payload for a call details notification. */
+/** The parsed SalesIQ push payload of a call notification. This works only on Android. */
 export type CallDetailsNotificationPayload = {
-  /** Discriminator identifying a call-details notification. */
-  type?: 'callDetails';
-  /** The call notification details. */
-  payload?: {
-    /** The notification content text. */
-    content: string | null;
-    /** The user/visitor identifier. */
-    userId: string | null;
-    /** The name of the user/visitor. */
-    userName: string | null;
-    /** The chat/conversation identifier. */
-    chatId: string | null;
-    /** The notification title. */
-    title: string | null;
-    /** The call operation this notification represents. */
-    operation: string | null;
-    /** The department associated with the call. */
-    department: {
-      /** The department's unique identifier. */
-      id?: string | null;
-      /** The department's name. */
-      name?: string | null;
-    };
-  };
+  /** The value that marks this as a call notification. */
+  type: 'call';
+  /** The details of the call notification. */
+  payload: SalesIQNotificationPayloadCall;
 };
 
-/** The union of parsed SalesIQ push payloads returned by {@link ZSIQNotificationTypes.Notification.getPayload getPayload}. */
+/** Any of the parsed SalesIQ push payloads that {@link ZSIQNotificationTypes.Notification.getPayload getPayload} returns. */
 export type ZSIQNotificationPayloadResult =
   | ChatNotificationPayloadType
   | VisitorHistoryNotificationPayloadType
@@ -113,36 +128,36 @@ export type ZSIQNotificationPayloadResult =
   | CallDetailsNotificationPayload;
 
 export interface ZSIQNotificationTypes {
-  /** Namespace for SalesIQ push and in-app notifications — registration, payload parsing, and click handling. */
+  /** Provides the APIs for SalesIQ push notifications and in-app notifications. With them, you can register the device, parse payloads, and handle taps. */
   Notification: {
     /**
-     * This API allows device registration to receive push notifications from SalesIQ by the FCM token.
+     * Registers the device with its FCM token, so that it receives push notifications from SalesIQ.
      *
      *
-     * @param token - FCM token received from the firebase.
-     * @param isTestDevice -  (true/false) registers the device as a test device if the value is true.
+     * @param token - The FCM token that the device received from Firebase.
+     * @param isTestDevice - `true` to register the device as a test device, or `false` otherwise.
      *
      * Note:
      *
-     * 1. The isTestDevice must be false in production.
-     * 2. Use this API onTokenRefresh() method.
+     * 1. In production, isTestDevice must be false.
+     * 2. Call this API in the onTokenRefresh() method.
      * @returns
      */
     registerPush: (token: string, isTestDevice: boolean) => void;
 
     /**
-     * Unregisters the device from receiving push notifications from SalesIQ.
-     * Uses the token previously supplied to {@link registerPush}.
-     * @returns A promise that resolves once the device has been unregistered.
+     * Unregisters the device, so that it stops receiving push notifications from SalesIQ.
+     * It uses the token that you passed to {@link registerPush} earlier.
+     * @returns A promise that resolves when the device is unregistered.
      */
     disablePush: () => Promise<void>;
 
     /**
-     * This API returns a boolean value indicating whether the received push is a message from SalesIQ.
+     * Checks whether a push notification that the device received came from SalesIQ.
      *
      *
-     * @param map - The push message data payload received from Firebase.
-     * @param callback - Invoked with `true` if the push originated from SalesIQ, `false` otherwise.
+     * @param map - The data payload of the push message from Firebase.
+     * @param callback - Called with `true` if the push notification came from SalesIQ, or with `false` otherwise.
      * @returns
      */
     isSDKMessage: (
@@ -151,23 +166,23 @@ export interface ZSIQNotificationTypes {
     ) => void;
 
     /**
-     * This API processes the push message and generates a notification if it originated from SalesIQ.
+     * Processes a push message and shows a notification if the message came from SalesIQ.
      *
-     * **Android only.** On iOS this is a **no-op**: SalesIQ delivers push over APNs directly (not FCM), so
-     * an incoming push is received and processed by the native `AppDelegate`, never in JavaScript — calling
-     * `process` there would double-process it. Use `isSDKMessage` / `getPayload` if you need to inspect a
-     * payload; leave rendering to the native layer on iOS.
-     * @param map - The push message data payload received from Firebase (Android).
+     * **Android only.** On iOS, this method **has no effect**. SalesIQ sends push notifications directly through APNs, not FCM.
+     * The native `AppDelegate` receives and processes them, never JavaScript. If you call
+     * `process` there, the push is processed twice. To read a payload, use `isSDKMessage` or `getPayload`.
+     * On iOS, let the native layer show the notification.
+     * @param map - The data payload of the push message from Firebase, on Android.
      * @returns
      */
     process: (map?: object) => void;
 
     /**
-     * The API parses the map that was received from the Firebase push message to the SalesIQNotificationPayload map. This API can be used when the notifications need to be created on your own.
+     * Turns the data object of a Firebase push message into a typed SalesIQNotificationPayload. Use this API when you build the notifications yourself.
      *
-     * The API needs to be handled using the onMessage() method from the firebase.
-     * @param map - The push message data payload received from Firebase.
-     * @param callback - Invoked with the parsed SalesIQ notification payload.
+     * Call this API in the onMessage() method of Firebase.
+     * @param map - The data payload of the push message from Firebase.
+     * @param callback - Called with the parsed SalesIQ notification payload.
      * @returns
      *
      * @see https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-notification.html
@@ -178,41 +193,66 @@ export interface ZSIQNotificationTypes {
     ) => void;
 
     /**
-     * API enables you to specify whether the notification click action should be managed by the App or the Mobilisten SDK.
+     * Sets whether your app or the SDK handles a tap on a notification.
      *
-     * If the ACTION_SOURCE.APP value is set, and the taps of SDK notifications will be invoked in the EVENT_NOTIFICATION_CLICKED listeners.
-     * @param actionSource - Whether notification taps are handled by the app (`ACTION_SOURCE.APP`) or the Mobilisten SDK (`ACTION_SOURCE.SDK`).
+     * If you set ACTION_SOURCE.APP, taps on SDK notifications go to your EVENT_NOTIFICATION_CLICKED listeners.
+     * @param actionSource - `ACTION_SOURCE.APP` if your app handles taps on notifications, or `ACTION_SOURCE.SDK` if the SDK handles them.
      * @returns
      */
     setActionSource: (actionSource: string) => void;
 
     /**
-     * Retrieves the current badge count for unread conversations. On Android, this queries the
-     * total number of unread messages across all conversations; on iOS, this returns the
-     * unread message count (badge-count equivalent).
+     * Returns the current badge count, which is the total number of unread messages in all
+     * conversations.
      *
-     * @returns A Promise resolving to the badge count.
+     * @returns A Promise that resolves to the badge count.
      */
     getBadgeCount: () => Promise<number>;
 
     /**
-     * Toggles in-app notifications. Mirrors the native `Notification.enableInApp` /
-     * `Notification.disableInApp`.
+     * Turns in-app notifications on or off. It works like the native `Notification.enableInApp` and
+     * `Notification.disableInApp` APIs.
      *
-     * @param enabled - `true` to enable in-app notifications, `false` to disable them.
+     * @param enabled - `true` to turn on in-app notifications, or `false` to turn them off.
      */
     enableInAppNotification: (enabled: boolean) => void;
 
     /**
-     * This listener allows you to register a callback that is to be invoked whenever an event is triggered regarding the notification.
-     * @param callback - Invoked with the notification event data whenever a notification event is triggered.
+     * Handles the visitor's response to a SalesIQ push notification on iOS. A tap on the
+     * notification opens the chat, and the `Reply`, `Accept`, and `Decline` actions run the matching
+     * SDK action. It works like the native `ZohoSalesIQ.handlePushNotificationAction` on iOS.
+     *
+     * From Mobilisten 11.1.0, the iOS SDK opens the chat only for a tap that reaches this API or
+     * `handleNotificationResponse`. `processNotificationWithInfo` handles a delivered notification only.
+     * Most apps call the native `RNZSIQNotifications` helpers from the `AppDelegate` instead, because
+     * iOS delivers SalesIQ notifications to native code. Use this API when your app receives the
+     * notification response in JavaScript.
+     *
+     * **iOS only.** On Android, the SDK handles taps itself, so this API does nothing and resolves.
+     *
+     * @param actionIdentifier - The identifier of the action that the visitor chose, such as `Reply`,
+     *   `Accept`, or `Decline`. Pass `null`, or the default action identifier, for a tap on the
+     *   notification itself.
+     * @param userInfo - The payload of the notification.
+     * @param responseText - The text that the visitor typed, for the `Reply` action. This is optional.
+     * @returns A promise that resolves when the SDK has handled the action.
+     */
+    handlePushNotificationAction: (
+      actionIdentifier: string | null,
+      userInfo: object,
+      responseText?: string | null
+    ) => Promise<void>;
+
+    /**
+     * Adds a listener that is called each time a notification event is triggered.
+     * @param callback - Called with the notification event data each time a notification event is triggered.
      * @returns
      */
     addListener: (
       callback: (callbackData: NotificationListener) => void
     ) => EmitterSubscription;
 
-    /** The {@link NotificationListenerEvent} enum of notification events delivered to {@link addListener}. */
+    /** The {@link NotificationListenerEvent} enum, which lists the notification events that {@link addListener} receives. */
     Event: typeof NotificationListenerEvent;
   };
 }

@@ -28,6 +28,17 @@ export const ZSIQNotification = {
     enableInAppNotification: function (enabled) {
       RNZohoSalesIQ.enableInAppNotification(enabled);
     },
+    handlePushNotificationAction: function (
+      actionIdentifier,
+      userInfo,
+      responseText
+    ) {
+      return RNZohoSalesIQ.handlePushNotificationAction(
+        actionIdentifier ?? null,
+        userInfo ?? {},
+        responseText ?? null
+      );
+    },
     addListener: function (callback) {
       RNZohoSalesIQ.updateListener(
         NotificationListenerEvent.NOTIFICATION_CLICKED

@@ -2,12 +2,12 @@ import { CommunicationMode } from '../core/enums/salesiq_core_enums';
 import { SalesIQDepartment } from './types/SalesIQDepartment';
 
 /**
- * Filters a department list to those usable for **chat** — i.e. `communicationMode` is `CHAT` or
- * `CHAT_AND_CALL`. Null-safe (returns `[]` for null/undefined).
+ * Returns the departments in a list that support **chat**, which means that their `communicationMode` is `CHAT` or
+ * `CHAT_AND_CALL`. It is safe to pass null or undefined, which returns `[]`.
  *
- * Cross-platform counterpart of the Android SDK's `List<SIQDepartment>.chatDepartments()` extension
- * (com.zoho.livechat.android.modules.extensions.SIQDepartmentExtensions). Use it after
- * `Conversation.getDepartments()` to show only chat-capable departments.
+ * It works like the `List<SIQDepartment>.chatDepartments()` extension of the Android SDK
+ * (com.zoho.livechat.android.modules.extensions.SIQDepartmentExtensions). Call it on the result of
+ * `Conversation.getDepartments()` to show only the departments that support chat.
  */
 export function chatDepartments(
   departments: SalesIQDepartment[] | null | undefined
@@ -23,11 +23,11 @@ export function chatDepartments(
 }
 
 /**
- * Filters a department list to those usable for **calls** — i.e. `communicationMode` is `CALL` or
- * `CHAT_AND_CALL`. Null-safe (returns `[]` for null/undefined).
+ * Returns the departments in a list that support **calls**, which means that their `communicationMode` is `CALL` or
+ * `CHAT_AND_CALL`. It is safe to pass null or undefined, which returns `[]`.
  *
- * Cross-platform counterpart of the Android SDK's `List<SIQDepartment>.callDepartments()` extension.
- * `CHAT_AND_CALL` departments intentionally appear in both {@link chatDepartments} and this list.
+ * It works like the `List<SIQDepartment>.callDepartments()` extension of the Android SDK.
+ * `CHAT_AND_CALL` departments appear both in this list and in the {@link chatDepartments} list.
  */
 export function callDepartments(
   departments: SalesIQDepartment[] | null | undefined

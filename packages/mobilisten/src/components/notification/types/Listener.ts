@@ -1,22 +1,22 @@
 import type { ZSIQNotificationPayloadResult } from './Notification';
 
 /**
- * Notification events emitted to `ZohoSalesIQ.Notification.addListener()` callbacks.
+ * The notification events that `ZohoSalesIQ.Notification.addListener()` callbacks receive.
  */
 export enum NotificationListenerEvent {
   /**
-   * Invoked when the notification clicked.
+   * Called when the visitor taps a notification.
    */
   NOTIFICATION_CLICKED = 'EVENT_NOTIFICATION_CLICKED',
 }
 
 /**
- * The payload delivered to `ZohoSalesIQ.Notification.addListener()`, carrying the notification
- * `event` and, in its `body`, the parsed notification payload for the clicked notification.
+ * The data that `ZohoSalesIQ.Notification.addListener()` receives. It holds the notification `event`.
+ * Its `body` holds the parsed payload of the notification that the visitor tapped.
  */
 export type NotificationListener = {
   /** The notification event that occurred. */
   event: NotificationListenerEvent.NOTIFICATION_CLICKED;
-  /** Parsed payload of the clicked notification. */
+  /** The parsed payload of the notification that the visitor tapped. */
   body: ZSIQNotificationPayloadResult;
 };

@@ -4,38 +4,36 @@ import type {
   KnowledgeBaseListenerEvent,
   knowledgeBaseListeners,
 } from './Listener';
-import type { Category, Resource } from './Resource';
+import type {
+  Resource,
+  ResourceCategory,
+  ResourceDepartment,
+} from './Resource';
 
-/** The type of knowledge base resource that a KnowledgeBase API operates on. */
+/** The type of Knowledge Base resource that a KnowledgeBase API works with. */
 export enum ResourceType {
-  /** Articles resource type. */
+  /** The Articles resource type. */
   ARTICLES = 'RESOURCE_ARTICLES',
+  /** The FAQs resource type. */
+  FAQS = 'RESOURCE_FAQS',
 }
 
-/** A department under which knowledge base resources are grouped. */
-interface ResourceDepartment {
-  /** The department's unique identifier. */
-  id?: string;
-  /** The department's name. */
-  name?: string;
-}
-
-/** The value resolved by {@link ZSIQKnowledgeBaseTypes.KnowledgeBase.getResources}. */
+/** The value that {@link ZSIQKnowledgeBaseTypes.KnowledgeBase.getResources} resolves with. */
 export interface ResourcesResult {
-  /** The fetched page of resources (articles). */
+  /** The page of resources, which are articles or FAQs, that the SDK returns. */
   resources: Resource[];
-  /** `true` when more resources exist beyond the requested page limit. */
+  /** `true` when there are more resources than the page limit that you requested. */
   moreDataAvailable: boolean;
 }
 
 export interface ZSIQKnowledgeBaseTypes {
-  /** Namespace for the knowledge base — controlling resource visibility, fetching articles and categories, opening resources, and subscribing to resource events. */
+  /** Provides the APIs for the Knowledge Base. With them, you can show or hide resources, get articles, FAQs, and their categories, open resources, and listen to resource events. */
   KnowledgeBase: {
     /**
-     * This API allows to get the status (enabled/disabled) of the specified resource type in the portal.
+     * Checks whether the given resource type is turned on in the portal.
      *
-     * @param type - (articles) The type of the resource.
-     * @param callback - This callback returns a boolean value: `true` signifies that the specified resource type is enabled, while `false` indicates it is disabled.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param callback - Called with a boolean. `true` means that the resource type is turned on, and `false` means that it is turned off.
      * @returns
      */
     isEnabled: (
@@ -43,27 +41,27 @@ export interface ZSIQKnowledgeBaseTypes {
       callback: (value: boolean) => void
     ) => void;
     /**
-     * This API allows to manage the visibility of the resources in the Mobilisten knowledge base section.
+     * Shows or hides the resources in the Knowledge Base section of the SDK.
      *
-     * @param type - (Article) The type of the resource
-     * @param shouldShow -  (true/false) `true` will display the resource type, and `false` will hide. The default value is `true`.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param shouldShow - `true` to show the resource type, or `false` to hide it. The default value is `true`.
      * @returns
      *
-     * The API will work when the "Articles" is enabled under brand settings. To check, from your SalesIQ dashboard, navigate to `Settings > Brands > Personalisation > Knowledge Base > Article`.
+     * This API works only when **Articles** or **FAQs**, the type that you pass, is turned on in your brand settings. To check it in your SalesIQ dashboard, open **Settings**, select **Brands**, choose your brand, go to **Personalization**, then **Knowledge Base**, and select **Article**.
      */
     setVisibility: (
       type: (typeof ResourceType)[keyof typeof ResourceType],
       shouldShow: boolean
     ) => void;
     /**
-     * This API allows managing category visibility while displaying the resources in the Mobilisten knowledge base section.
+     * Shows or hides the categories of the resources in the Knowledge Base section of the SDK.
      *
-     * @param type - (Articles) The type of the resource
-     * @param shouldCategorize - (true/false)
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param shouldCategorize - A boolean that controls the categories, as the following list describes.
      *
-     * - *true* - will list the categories, and when a category is selected, only the resources associated with the selected category will be listed. The default value is true.
+     * - `true` - Lists the categories. When the visitor selects a category, only the resources in that category are listed. This is the default value.
      *
-     * - *false* - will hide the categories and list all the resources.
+     * - `false` - Hides the categories and lists all the resources.
      *
      * @returns
      */
@@ -72,14 +70,14 @@ export interface ZSIQKnowledgeBaseTypes {
       shouldCategorize: boolean
     ) => void;
     /**
-     * This API allows to manage the department's visibility while displaying the resources in the Mobilisten knowledge base section.
+     * Shows or hides the departments of the resources in the Knowledge Base section of the SDK.
      *
-     * @param type - (Articles) The type of the resource.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
      *
      *
-     * @param merge - (true/false)
-     * - `true` - will hide the departments and merge resources from all the departments.
-     * - `false` - will list the departments. When a department is selected, only the resources associated with the selected department will be listed.
+     * @param merge - A boolean that controls the departments, as the following list describes.
+     * - `true` - Hides the departments and combines the resources from all departments.
+     * - `false` - Lists the departments. When the visitor selects a department, only the resources of that department are listed.
      * @returns
      */
     combineDepartments: (
@@ -87,15 +85,16 @@ export interface ZSIQKnowledgeBaseTypes {
       merge: boolean
     ) => void;
     /**
-     * This API allows configuring the number of recently viewed resources to be displayed in the Mobilisten UI.
+     * Sets how many recently viewed resources the SDK UI shows.
      *
-     * @param limit - The number limit to display recently viewed resources. The default value is 5.
+     * @param limit - The maximum number of recently viewed resources to show. The default value is `5`.
      * @returns
      */
     setRecentlyViewedCount: (limit: number) => void;
     /**
-     * This API allows fetching the list of resource departments associated with the brand. Upon execution, the array of `ResourceDepartment` objects will include the resource departments under the brand settings `(Settings > Brand > Select your brand > Flow Controls > Department responsible for chats/Use the resource of associated department)`.
-     * @param callback - `(Optional)`: A closure that receives an array of `ResourceDepartment` as its parameter, when the operation is completed.
+     * Returns the resource departments of the brand. The array of `ResourceDepartment` objects has the resource departments from the brand settings.
+     * To find them, open **Settings**, select **Brands**, choose your brand, and go to **Flow Controls**. Then see **Department responsible for chats** and **Use the resource of associated department**.
+     * @param callback - `(Optional)` Called with the array of `ResourceDepartment` objects when the request completes.
      * @returns
      */
     getResourceDepartments: (
@@ -105,19 +104,19 @@ export interface ZSIQKnowledgeBaseTypes {
       ) => void
     ) => void;
     /**
-     * This API helps to open a specific resource.
-     * @param type - (Article) Type of the resource
-     * @param id - ID of the resource
-     * @param callback - The callback for the resource if it's failed or opened successfully
+     * Opens a specific resource.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param id - The ID of the resource.
+     * @param callback - Called when the resource opens, or when it fails to open.
      *
      * @see
      *
-     * Errorcodes:
-     * - `18008`	Provide a valid language code.
-     * - `18009`	Provided language code is not supported.
-     * - `500`	Mobilisten SDK not initialized.
-     * - `600`	No network connection.
-     * - `605`	Mobilisten SDK is disabled.
+     * Error codes:
+     * - `18008`	The language code is not valid.
+     * - `18009`	The language code is not supported.
+     * - `500`	The SDK is not initialized.
+     * - `600`	There is no network connection.
+     * - `605`	The SDK is disabled.
      *
      * @returns
      */
@@ -127,16 +126,16 @@ export interface ZSIQKnowledgeBaseTypes {
       callback: (error: CallbackError, success: boolean) => void
     ) => void;
     /**
-     * This API allows getting details of a resource.
+     * Returns the details of a resource. For an FAQ, `title` holds the question and `content` holds the answer.
      *
-     * @param type - Type of the resource
-     * @param id - ID of the resource
-     * @param callback - The callback to get the resource details.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param id - The ID of the resource.
+     * @param callback - Called with the details of the resource.
      *
-     * @see Errorcodes:
-     * - `500` - Mobilisten SDK not initialized
-     * - `600` - No network connection
-     * - `605` - Mobilisten SDK is disabled
+     * @see Error codes:
+     * - `500` - The SDK is not initialized.
+     * - `600` - There is no network connection.
+     * - `605` - The SDK is disabled.
      *
      * @returns
      */
@@ -147,10 +146,10 @@ export interface ZSIQKnowledgeBaseTypes {
         callback: (error: CallbackError, resource: Resource) => void
       ): void;
       /**
-       * Extended overload that resolves with the {@link Resource} details and rejects on failure.
-       * @param shouldFallbackToDefaultLanguage - Whether the resource should be fetched in the
-       * default language when it is unavailable in the current language. Defaults to `true`
-       * (mirrors the native default). Android only — ignored on iOS.
+       * Returns a promise that resolves with the details of the {@link Resource}. If the request fails, the promise rejects.
+       * @param shouldFallbackToDefaultLanguage - Whether to get the resource in the default language
+       * when it is not available in the current language. The default is `true`, which matches the native SDK.
+       * This works only on Android. iOS ignores it.
        */
       (
         type: (typeof ResourceType)[keyof typeof ResourceType],
@@ -159,22 +158,23 @@ export interface ZSIQKnowledgeBaseTypes {
       ): Promise<Resource>;
     };
     /**
-     * This API allows to get a list of resources (articles). To get a specific resource list, use the below parameters as filters.
-     * @param type `(Article)` - The type of the resource.
-     * @param departmentId `(Optional)` - Department ID to fetch resource associated with it.
-     * @param parentCategoryId `(Optional)` - Category ID to get the articles.
-     * @param page `(Optional)` - Specify the number of pages. (Default value is 1)
-     * @param limit `(Optional)` - Specify the number of articles to be fetched for a page. (Default & maximum value is 99)
-     * @param searchKey `(Optional)` - A search keyword to further filter the results.
-     * @param callback - The callback to get the resources.
+     * Returns a list of resources, which are articles or FAQs. To get a specific list, use the following parameters as filters.
+     * For an FAQ, `title` holds the question and `content` holds the answer.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param departmentId `(Optional)` - The ID of the department whose resources you want.
+     * @param parentCategoryId `(Optional)` - The ID of the category whose resources you want.
+     * @param page `(Optional)` - The page number. The default value is 1.
+     * @param limit `(Optional)` - The number of resources on each page. The default and maximum value is 99.
+     * @param searchKey `(Optional)` - A search keyword that filters the results further.
+     * @param callback - Called with the resources.
      *
-     * @property `moreDataAvailable` - (callback parameter) A boolean indicating an excess of resources beyond the specified page limit​
+     * @property `moreDataAvailable` - A parameter of the callback. This boolean tells whether there are more resources than the page limit.
      *
      * @see
-     * Errorcodes:
-     * - `500` -	Mobilisten SDK not initialized
-     * - `600` -	No network connection
-     * - `605` -	Mobilisten is disabled
+     * Error codes:
+     * - `500` -	The SDK is not initialized.
+     * - `600` -	There is no network connection.
+     * - `605` -	The SDK is disabled.
      * @returns
      */
     getResources: {
@@ -192,10 +192,10 @@ export interface ZSIQKnowledgeBaseTypes {
         ) => void
       ): void;
       /**
-       * Extended overload that resolves with `{ resources, moreDataAvailable }` and rejects on failure.
-       * @param includeChildCategoryResources - Whether resources of child categories should be
-       * included when a parent category is specified. Defaults to `false`.
-       * Android only — ignored on iOS.
+       * Returns a promise that resolves with `{ resources, moreDataAvailable }`. If the request fails, the promise rejects.
+       * @param includeChildCategoryResources - Whether to include the resources of child categories
+       * when you pass a parent category. The default is `false`.
+       * This works only on Android. iOS ignores it.
        */
       (
         type: (typeof ResourceType)[keyof typeof ResourceType],
@@ -208,28 +208,28 @@ export interface ZSIQKnowledgeBaseTypes {
       ): Promise<ResourcesResult>;
     };
     /**
-     * This API allows to get a list of resource's (article) categories based on the below parameters. To get a specific resource list, use the below parameters as filters.
-     * @param type - `(Articles)` The type of the resource.
-     * @param departmentId `(Optional)` - Department ID to fetch resource categories associated with it.
-     * @param parentCategoryId `(Optional)` - Parent category ID to fetch only its sub-categories.
-     * @param callback - Invoked with an error (if any) and the array of matching categories.
+     * Returns the categories of the resources, which are articles or FAQs. To get a specific list, use the following parameters as filters.
+     * @param type - The type of the resource, which is `ResourceType.ARTICLES` or `ResourceType.FAQS`.
+     * @param departmentId `(Optional)` - The ID of the department whose resource categories you want.
+     * @param parentCategoryId `(Optional)` - The ID of a parent category, to get only its subcategories.
+     * @param callback - Called with an error, if any, and the array of matching categories.
      * @returns
      */
     getCategories: (
       type: (typeof ResourceType)[keyof typeof ResourceType],
       departmentId: string | null,
       parentCategoryId: string | null,
-      callback: (error: CallbackError, categories: Category[]) => void
+      callback: (error: CallbackError, categories: ResourceCategory[]) => void
     ) => void;
     /**
-     * This listener provides resource event callbacks, allowing you to monitor various visitor actions related to the resources. These actions includes opening, closing, liking and disliking a resource.
-     * @param callback - Invoked with the resource event data whenever a knowledge base event is triggered.
+     * Adds a listener for resource events, so that you can follow what the visitor does with resources. The actions include opening, closing, liking, and disliking a resource.
+     * @param callback - Called with the resource event data each time a Knowledge Base event is triggered.
      * @returns
      */
     addListener: (
       callback: (callbackData: knowledgeBaseListeners) => void
     ) => EmitterSubscription;
-    /** The {@link KnowledgeBaseListenerEvent} enum of resource events delivered to {@link addListener}. */
+    /** The {@link KnowledgeBaseListenerEvent} enum, which lists the resource events that {@link addListener} receives. */
     Event: typeof KnowledgeBaseListenerEvent;
   };
 }

@@ -1,57 +1,56 @@
 /**
- * This file is part of the core package for the SalesIQ plugin.
- * It contains the configuration class for SalesIQ, which includes
- * the app key, access key, and optional call view mode.
- * The SalesIQConfiguration class is used to initialize
- * and manage the configuration settings for SalesIQ in an application.
+ * This file has the configuration class of SalesIQ, which holds
+ * the App Key, the Access Key, and an optional call view mode.
+ * Use the SalesIQConfiguration class to initialize the SDK
+ * and manage its configuration settings in your app.
  * Parameters:
- * - appKey: The unique key generated in SalesIQ.
- * - accessKey: The access key for the brand.
- * - androidCallViewMode: Optional parameter to set the call view mode.
+ * - appKey: The unique key that you generated in SalesIQ.
+ * - accessKey: The Access Key of the brand.
+ * - androidCallViewMode: An optional parameter that sets the call view mode.
  */
 
 /**
- * The presentation style used for the in-app call status view on Android.
+ * The style of the in-app call status view on Android.
  */
 export enum SalesIQCallViewMode {
-  /** Show the ongoing-call status as a banner. */
+  /** Shows the status of the ongoing call as a banner. */
   BANNER = 'BANNER',
-  /** Show the ongoing-call status as a floating view. */
+  /** Shows the status of the ongoing call as a floating view. */
   FLOATING = 'FLOATING',
 }
 
 /**
- * Configuration for a single font role (e.g. regular or medium) in {@link SalesIQFonts}.
+ * The configuration of one font role in {@link SalesIQFonts}, for example regular or medium.
  */
 export interface SalesIQFontConfig {
-  /** Path/name of the font to apply. */
+  /** The path or name of the font to use. */
   path?: string;
 }
 
 /**
- * Custom fonts to be applied across the SDK UI.
- * Note: Wired through the native configuration on Android; iOS has no equivalent
- * configuration hook in the native SDK.
+ * The custom fonts for all of the SDK UI.
+ * Note: On Android, the SDK passes them to the native configuration. The native iOS SDK
+ * has no matching configuration option.
  */
 export interface SalesIQFonts {
-  /** The font used for regular-weight text. */
+  /** The font for text with regular weight. */
   regular?: SalesIQFontConfig;
-  /** The font used for medium-weight text. */
+  /** The font for text with medium weight. */
   medium?: SalesIQFontConfig;
 }
 
 /**
- * The configuration used to initialize the SalesIQ SDK.
+ * The configuration that initializes the SalesIQ SDK.
  */
 export interface SalesIQConfiguration {
-  /** The app key generated for your application in the SalesIQ portal. */
+  /** The App Key that you generated for your app in the SalesIQ portal. */
   appKey: string;
-  /** The access key generated for your brand in the SalesIQ portal. */
+  /** The Access Key that you generated for your brand in the SalesIQ portal. */
   accessKey: string;
-  /** The presentation style for the in-app call status view (Android only). */
+  /** The style of the in-app call status view. This works only on Android. */
   androidCallViewMode?: SalesIQCallViewMode | null;
   /**
-   * Custom fonts for the SDK UI (Android only).
+   * The custom fonts for the SDK UI. This works only on Android.
    */
   fonts?: SalesIQFonts | null;
 }

@@ -1,22 +1,22 @@
 import { SalesIQDepartment } from './SalesIQDepartment';
 
 /**
- * Attributes describing a conversation, passed to the chat/call start APIs to
- * configure how it is presented and routed.
+ * The attributes of a conversation. Pass them to the APIs that start a chat or a call,
+ * to set how the conversation looks and where it is routed.
  */
 export interface SalesIQConversationAttributes {
   /**
-   * Display name for the conversation. This is not the visitor's name — use it to
-   * show the agent, department, or any custom label for your business support.
+   * The display name of the conversation. This is not the name of the visitor. Use it to
+   * show the operator, the department, or any custom label for your support team.
    */
   name?: string | null;
-  /** Any extra information to display for the conversation. */
+  /** Any extra information to show for the conversation. */
   additionalInfo?: string | null;
-  /** The display picture for the conversation — a URL, image, or drawable resource. */
+  /** The display picture of the conversation, which is a URL, an image, or a drawable resource. */
   displayPicture?: any | null;
   /**
-   * The departments the conversation may be routed to. When used with start APIs,
-   * at least one valid department is required; invalid departments are ignored.
+   * The departments that the conversation can be routed to. With the APIs that start a conversation,
+   * at least one valid department is required. The SDK ignores departments that are not valid.
    */
   departments?: SalesIQDepartment[] | null;
 }

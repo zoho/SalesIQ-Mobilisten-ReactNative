@@ -1,23 +1,23 @@
 /**
- * Launcher events emitted to `ZohoSalesIQ.Launcher.addListener()` callbacks.
+ * The launcher events that `ZohoSalesIQ.Launcher.addListener()` callbacks receive.
  */
 export enum LauncherEvent {
   /**
-   * Show/hide your custom launcher with the triggered boolean value.
+   * Called when your custom launcher needs to be shown or hidden, based on the boolean value of the event.
    */
   HANDLE_CUSTOM_LAUNCHER_VISIBILITY = 'EVENT_HANDLE_CUSTOM_LAUNCHER_VISIBILITY',
 }
 
 /**
- * The payload delivered to `ZohoSalesIQ.Launcher.addListener()`, carrying the launcher `event`
- * and its `body` — for `HANDLE_CUSTOM_LAUNCHER_VISIBILITY`, whether the custom launcher should be visible.
+ * The data that `ZohoSalesIQ.Launcher.addListener()` receives. It holds the launcher `event` and its `body`.
+ * For `HANDLE_CUSTOM_LAUNCHER_VISIBILITY`, the `body` tells whether to show the custom launcher.
  */
 export type LauncherListeners = {
   /** The launcher event that was triggered. */
   event: LauncherEvent.HANDLE_CUSTOM_LAUNCHER_VISIBILITY;
-  /** Event payload describing the requested custom-launcher visibility. */
+  /** The data of the event, which tells whether to show the custom launcher. */
   body: {
-    /** Whether the custom launcher should be shown (`true`) or hidden (`false`). */
+    /** Whether to show the custom launcher (`true`) or hide it (`false`). */
     visible: boolean;
   };
 };

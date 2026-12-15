@@ -1,0 +1,59 @@
+{
+  "name": "mobilistenexposample",
+  "version": "0.0.1",
+  "private": true,
+  "main": "index.ts",
+  "scripts": {
+    "start": "expo start --dev-client",
+    "prebuild": "node scripts/prebuild.mjs",
+    "prebuild:clean": "node scripts/prebuild.mjs --clean",
+    "android": "node scripts/run.mjs android",
+    "ios": "node scripts/run.mjs ios --device",
+    "sync": "node ../../tools/sync-example-expo.mjs",
+    "sync:check": "node ../../tools/sync-example-expo.mjs --check",
+    "typecheck": "tsc --noEmit",
+    "check": "yarn sync:check && yarn typecheck"
+  },
+  "dependencies": {
+    "@react-native-zohosalesiq/mobilisten": "^13.0.0",
+    "@react-native-zohosalesiq/mobilisten-calls": "^1.0.0",
+    "@react-native-zohosalesiq/mobilisten-core": "^1.0.0",
+    "@react-navigation/native": "^6.1.18",
+    "@react-navigation/native-stack": "^6.11.0",
+    "expo": "~57.0.31",
+    "expo-dev-client": "~57.0.21",
+    "expo-font": "~57.0.4",
+    "expo-notifications": "~57.0.25",
+    "expo-task-manager": "~57.0.22",
+    "react": "19.2.3",
+    "react-native": "0.86.0",
+    "react-native-gesture-handler": "^2.28.0",
+    "react-native-safe-area-context": "^5.5.2",
+    "react-native-screens": "^4.16.0",
+    "react-native-vector-icons": "^10.3.0"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.25.2",
+    "@types/react": "^19.2.0",
+    "@types/react-native-vector-icons": "^6.4.18",
+    "typescript": "^5.9.2"
+  },
+  "engines": {
+    "node": ">=20.19.4"
+  },
+  "prettier": {
+    "arrowParens": "avoid",
+    "bracketSameLine": true,
+    "bracketSpacing": false,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "overrides": [
+      {
+        "files": "*.js",
+        "options": {
+          "trailingComma": "none"
+        }
+      }
+    ]
+  }
+}

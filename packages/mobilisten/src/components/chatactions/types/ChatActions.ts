@@ -1,21 +1,20 @@
 /**
- * The `ChatActions` namespace mirrors the native `ZohoSalesIQ.ChatActions` API — it lets
- * you register custom actions (buttons) that appear in the chat and are handled by your app.
+ * Provides the APIs for custom chat actions. The `ChatActions` APIs work like the native `ZohoSalesIQ.ChatActions` API.
+ * A custom action is a button that your app handles. The visitor triggers it by tapping an action on an operator or bot card.
  *
- * Register an action, then respond to it via the
- * {@link ZSIQListenerEventsType.EVENT_PERFORM_CHAT_ACTION chat-action event listener}.
+ * Register an action, then respond to it in the
+ * {@link ZSIQListenerEventsType.EVENT_PERFORM_CHATACTION chat action event listener}.
  *
- * > Note: native registers an action *object* (with a display label and type). The RN bridge
- * > currently registers by action **name** only; richer object-based registration is pending a
- * > native-bridge addition.
+ * > Note: The native SDKs register an action object, which has a display label and a type. In React Native,
+ * > you register an action by its name only.
  */
 export interface ZSIQChatActionsTypes {
-  /** The custom chat action methods exposed under `ZohoSalesIQ.ChatActions`. */
+  /** The custom chat action methods under `ZohoSalesIQ.ChatActions`. */
   ChatActions: {
     /**
-     * Registers a custom chat action by name so it can be surfaced in the chat window.
+     * Registers a custom chat action by its name, so that the visitor can use it in the chat.
      *
-     * @param actionName - The unique name of the custom action (must match the action configured in the SalesIQ portal).
+     * @param actionName - The unique name of the custom action. It must match the action that you set up in the SalesIQ portal.
      *
      * @example
      * ```ts
@@ -25,19 +24,19 @@ export interface ZSIQChatActionsTypes {
     register: (actionName: string) => void;
 
     /**
-     * Unregisters a previously registered custom chat action.
+     * Unregisters a custom chat action that you registered earlier.
      *
      * @param actionName - The name of the action to unregister.
      */
     unregister: (actionName: string) => void;
 
     /**
-     * Unregisters every custom chat action registered via {@link register}.
+     * Unregisters every custom chat action that you registered with {@link register}.
      */
     unregisterAll: () => void;
 
     /**
-     * Sets how long the SDK waits for your app to handle a custom action before timing out.
+     * Sets how long the SDK waits for your app to handle a custom action before the action times out.
      *
      * @param timeoutInSec - The timeout, in seconds.
      */

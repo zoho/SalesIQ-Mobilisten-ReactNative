@@ -1,58 +1,58 @@
 /**
- * Identifies a component of the call UI whose visibility can be toggled via the
- * calls `setVisibility` API.
+ * Identifies a part of the call UI that you can show or hide with the
+ * `setVisibility` API of the Calls module.
  */
 export enum CallComponent {
-  /** The operator's profile image shown on the call screen. */
+  /** The profile image of the operator on the call screen. */
   OPERATOR_IMAGE = 'OPERATOR_IMAGE',
-  /** The operator's name shown on the call screen. */
+  /** The name of the operator on the call screen. */
   OPERATOR_NAME = 'OPERATOR_NAME',
-  /** The pre-chat form shown before a call connects. */
+  /** The pre-chat form, which appears before a call connects. */
   PRE_CHAT_FORM = 'PRE_CHAT_FORM',
-  /** The visitor's position while waiting in the call queue. */
+  /** The position of the visitor while they wait in the call queue. */
   QUEUE_POSITION = 'QUEUE_POSITION',
 }
 
 /**
- * The current stage of a call in its lifecycle.
+ * The current stage of a call.
  */
 export enum SalesIQCallStatus {
   /** No call is in progress. */
   NONE = 'NONE',
-  /** An outgoing call is being placed. */
+  /** The SDK is placing an outgoing call. */
   CALLING = 'CALLING',
-  /** The call is ringing and waiting to be answered. */
+  /** The call is ringing and waiting for an answer. */
   RINGING = 'RINGING',
-  /** The call is establishing a connection. */
+  /** The call is connecting. */
   CONNECTING = 'CONNECTING',
-  /** The call is connected and both parties are on the line. */
+  /** The call is connected, and both sides are on the line. */
   CONNECTED = 'CONNECTED',
-  /** The call is on hold. Android only — the iOS SDK does not report this status. */
+  /** The call is on hold. This works only on Android, because the iOS SDK does not report this status. */
   ON_HOLD = 'ON_HOLD',
-  /** The connection dropped and the call is attempting to reconnect. */
+  /** The connection dropped, and the call is trying to reconnect. */
   RECONNECTING = 'RECONNECTING',
   /** The call has ended. */
   ENDED = 'ENDED',
   /** The call was not answered. */
   MISSED = 'MISSED',
-  /** The call was cancelled before being answered. */
+  /** The call was canceled before anyone answered it. */
   CANCELLED = 'CANCELLED',
-  /** The call was declined by the other party. */
+  /** The other side declined the call. */
   DECLINED = 'DECLINED',
-  /** The call failed to connect. */
+  /** The call could not connect. */
   FAILED = 'FAILED',
-  /** The visitor is waiting in the operator queue for the call to be attended. */
+  /** The visitor is waiting in the queue for an operator to attend the call. */
   QUEUE = 'QUEUE',
-  /** The status could not be determined or is not recognized. */
+  /** The status is not known, or the SDK does not recognize it. */
   INVALID = 'INVALID',
 }
 
 /**
- * Returns whether the given call status represents an in-progress call — one that
- * is connecting, ringing, connected, on hold, reconnecting, or queued.
+ * Returns whether the given call status belongs to a call in progress. A call is in progress
+ * when it is calling, connecting, ringing, connected, on hold, reconnecting, or in the queue.
  *
  * @param status - The call status to check.
- * @returns `true` if the status is an active call state, otherwise `false`.
+ * @returns `true` if the status belongs to an active call, or `false` otherwise.
  */
 export function isCallActive(status?: SalesIQCallStatus): boolean {
   const activeStatuses = new Set<SalesIQCallStatus>([
@@ -69,9 +69,9 @@ export function isCallActive(status?: SalesIQCallStatus): boolean {
 }
 
 /**
- * Converts a raw status string into a {@link SalesIQCallStatus}, matching
- * case-insensitively. The deprecated native value `call_failed` is mapped to
- * {@link SalesIQCallStatus.FAILED}, and any unrecognized value returns
+ * Converts a raw status string into a {@link SalesIQCallStatus}. The match ignores
+ * uppercase and lowercase. The deprecated native value `call_failed` becomes
+ * {@link SalesIQCallStatus.FAILED}. Any value that is not recognized returns
  * {@link SalesIQCallStatus.INVALID}.
  *
  * @param status - The raw status string to convert.
@@ -90,15 +90,15 @@ export function salesIQCallStatusFromString(status: string): SalesIQCallStatus {
 }
 
 /**
- * Represents the current state of a call, combining its {@link SalesIQCallStatus}
- * with whether it is an incoming call.
+ * Represents the current state of a call. It holds the {@link SalesIQCallStatus}
+ * and whether the call is incoming.
  */
 export class SalesIQCallState {
   /** The current status of the call. */
   readonly status: SalesIQCallStatus;
   /**
-   * Whether the call is incoming (`true`) or outgoing (`false`), or `null` when
-   * the direction is unknown.
+   * Whether the call is incoming (`true`) or outgoing (`false`). It is `null` when
+   * the direction is not known.
    */
   readonly isIncomingCall: boolean | null;
 
@@ -111,12 +111,12 @@ export class SalesIQCallState {
   }
 
   /**
-   * Builds a {@link SalesIQCallState} from a raw map (e.g. a native event payload).
-   * Returns a state with {@link SalesIQCallStatus.INVALID} and no direction when
-   * `map` is `null` or `undefined`.
+   * Builds a {@link SalesIQCallState} from a raw map, for example the data of a native event.
+   * When `map` is `null` or `undefined`, it returns a state with {@link SalesIQCallStatus.INVALID}
+   * and no direction.
    *
-   * @param map - The raw state map, typically `{ status, isIncomingCall }`.
-   * @returns The parsed call state.
+   * @param map - The raw state map, which is usually `{ status, isIncomingCall }`.
+   * @returns The call state.
    */
   static fromMap(
     map: Record<string, any> | null | undefined

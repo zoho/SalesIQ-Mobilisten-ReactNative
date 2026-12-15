@@ -1,5 +1,4 @@
-export class SIQNoNetworkBannnerTheme {
-  backgroundColor = 'null';
-  textColor = 'null';
-  loaderColor = 'null';
-}
+import { SIQNoNetworkBannerTheme } from './SIQNoNetworkBannerTheme';
+
+/** @deprecated Use {@link SIQNoNetworkBannerTheme} instead. */
+export class SIQNoNetworkBannnerTheme extends SIQNoNetworkBannerTheme {}

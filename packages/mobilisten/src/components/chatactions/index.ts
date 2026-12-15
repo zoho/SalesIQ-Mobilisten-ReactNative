@@ -2,9 +2,8 @@ import RNZohoSalesIQ from '../../commons/utils';
 import type { ZSIQChatActionsTypes } from './types/ChatActions';
 
 /**
- * `ChatActions` namespace — custom chat actions. Mirrors native `ZohoSalesIQ.ChatActions`.
- * Reuses the existing name-based bridge; object-based registration (label/type) is pending a
- * native-bridge addition.
+ * Provides the `ChatActions` APIs for custom chat actions. They work like the native `ZohoSalesIQ.ChatActions` API,
+ * but they register each action by its name only.
  */
 export const ZSIQChatActions = {
   ChatActions: {

@@ -12,6 +12,17 @@
     "example:android": "yarn workspace mobilistensampleapp react-native run-android",
     "example:ios": "yarn workspace mobilistensampleapp react-native run-ios",
     "example:start": "yarn workspace mobilistensampleapp react-native start",
+    "example-spm:android": "yarn workspace mobilistenspmsampleapp android",
+    "example-spm:ios": "yarn workspace mobilistenspmsampleapp ios",
+    "example-spm:start": "yarn workspace mobilistenspmsampleapp start",
+    "example-expo:android": "yarn workspace mobilistenexposample android",
+    "example-expo:ios": "yarn workspace mobilistenexposample ios",
+    "example-expo:start": "yarn workspace mobilistenexposample start",
+    "example-expo-spm:android": "yarn workspace mobilistenexpospmsample android",
+    "example-expo-spm:ios": "yarn workspace mobilistenexpospmsample ios",
+    "example-expo-spm:start": "yarn workspace mobilistenexpospmsample start",
+    "example-expo:sync": "node tools/sync-example-expo.mjs",
+    "example-expo:check": "node tools/sync-example-expo.mjs --check",
     "clean": "yarn workspaces foreach -Avp exec rm -rf node_modules lib dist build '*.tsbuildinfo'",
     "build": "yarn workspaces foreach -Avp exec sh -c 'rm -f ./*.tsbuildinfo' && yarn tsc -b",
     "pack:all": "yarn build && mkdir -p packs && yarn workspaces foreach -At exec sh -c 'yarn pack --filename ../../packs/$(node -p \"require(\\\"./package.json\\\").name\").tgz'",
@@ -61,7 +72,10 @@
   "jest": {
     "preset": "react-native",
     "modulePathIgnorePatterns": [
-      "<rootDir>/example/node_modules",
+      "<rootDir>/example/react-native/node_modules",
+      "<rootDir>/example/react-native-spm/node_modules",
+      "<rootDir>/example/expo/node_modules",
+      "<rootDir>/example/expo-spm/node_modules",
       "<rootDir>/packages/*/lib/"
     ]
   },
@@ -120,7 +134,10 @@
   "workspaces": {
     "packages": [
       "packages/*",
-      "example"
+      "example/react-native",
+      "example/react-native-spm",
+      "example/expo-spm",
+      "example/expo"
     ]
   },
   "packageManager": "yarn@4.9.2"

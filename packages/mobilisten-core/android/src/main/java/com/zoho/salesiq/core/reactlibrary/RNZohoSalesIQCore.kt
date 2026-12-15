@@ -346,6 +346,13 @@ class RNZohoSalesIQCore private constructor(reactContext: ReactApplicationContex
                     lastMessageMap?.let {
                         it["senderId"] =
                             this@toSalesIQConversationMap.lastSalesIQMessage?.senderId // No I18N
+                        it["status"] = when (this@toSalesIQConversationMap.lastSalesIQMessage?.status) {
+                            SalesIQConversation.Chat.SalesIQMessage.Status.Sending -> "SENDING" // No I18N
+                            SalesIQConversation.Chat.SalesIQMessage.Status.Uploading -> "UPLOADING" // No I18N
+                            SalesIQConversation.Chat.SalesIQMessage.Status.Sent -> "SENT" // No I18N
+                            SalesIQConversation.Chat.SalesIQMessage.Status.Failure -> "FAILED" // No I18N
+                            null -> null
+                        }
                         putMap("lastSalesIQMessage", it.toWritableMap()) // No I18N
                     }
                 }

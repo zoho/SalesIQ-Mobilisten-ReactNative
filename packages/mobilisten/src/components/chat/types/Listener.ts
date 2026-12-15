@@ -1,20 +1,20 @@
 import type { SalesIQChat } from './SalesIQChat';
 
 interface ChatAction {
-  /** Unique identifier of the chat action instance. */
+  /** The unique ID of this instance of the chat action. */
   uuid: string;
-  /** Identifier of the message element that carries the action. */
+  /** The ID of the message element that has the action. */
   elementID: string;
-  /** Display label shown for the action. */
+  /** The label that the action shows. */
   label: string;
-  /** Internal name of the chat action. */
+  /** The internal name of the chat action. */
   name: string;
-  /** Name of the client-side action to invoke when the action is performed. */
+  /** The name of the action in your app that runs when the visitor performs the action. */
   clientActionName: string;
 }
 
 interface CommonChatEventPayload {
-  /** The chat lifecycle event this payload represents. */
+  /** The chat event that this data is about. */
   event:
     | ChatListenerEvent.CHAT_OPENED
     | ChatListenerEvent.CHAT_ATTENDED
@@ -25,151 +25,151 @@ interface CommonChatEventPayload {
     | ChatListenerEvent.RATING_RECEIVED
     | ChatListenerEvent.CHAT_REOPENED
     | ChatListenerEvent.CHAT_EXPIRED;
-  /** The chat the event relates to. */
+  /** The chat that the event is about. */
   body: SalesIQChat;
 }
 
 interface ChatViewEventPayload {
-  /** Whether the chat window was opened or closed. */
+  /** Whether the chat window opened or closed. */
   event:
     | ChatListenerEvent.CHAT_VIEW_CLOSED
     | ChatListenerEvent.CHAT_VIEW_OPENED;
-  /** The affected chat window, identified by its optional chat id. */
+  /** The chat window of the event, identified by its optional chat ID. */
   body: { id?: string };
 }
 
 /**
- * The payload delivered to `ZohoSalesIQ.Chat.addListener()`: a discriminated union whose `event`
- * identifies the {@link ChatListenerEvent} and whose `body` carries the data for that event.
+ * The data that `ZohoSalesIQ.Chat.addListener()` receives. Its `event` field names the
+ * {@link ChatListenerEvent}, and its `body` field holds the data of that event.
  */
 export type ChatListeners =
   | CommonChatEventPayload
   | {
-      /** Fired when the visitor's unread message count changes. */
+      /** Triggered when the number of unread messages of the visitor changes. */
       event: ChatListenerEvent.CHAT_UNREAD_COUNT_CHANGED;
-      /** The updated unread message count. */
+      /** The new number of unread messages. */
       body: { count: number };
     }
   | {
-      /** Fired when a chat action needs to be performed. */
+      /** Triggered when the visitor taps an action on an operator or bot card, and the chat action needs to run. */
       event: ChatListenerEvent.PERFORM_CHATACTION;
       /** The chat action to perform. */
       body: ChatAction;
     }
   | {
-      /** Fired when a custom trigger is executed. */
+      /** Triggered when a custom trigger runs. */
       event: ChatListenerEvent.CUSTOM_TRIGGER;
-      /** The name of the executed trigger and the visitor's chat information. */
+      /** The name of the trigger that ran, and the chat information of the visitor. */
       body: {
-        /** The name of the executed custom trigger. */
+        /** The name of the custom trigger that ran. */
         triggerName: string;
-        /** Information about the visitor that fired the trigger. */
+        /** Information about the visitor that the trigger ran for. */
         visitorInformation: SalesIQChat;
       };
     }
   | {
-      /** Fired when a bot is triggered (Android only). */
+      /** Triggered when a bot is triggered. This works only on Android. */
       event: ChatListenerEvent.BOT_TRIGGER;
-      /** No payload accompanies this event. */
+      /** This event has no data. */
       body?: null;
     }
   | ChatViewEventPayload
   | {
-      /** Fired when a URL in the chat is clicked and you have opted to handle it yourself. */
+      /** Triggered when the visitor taps a URL in the chat, and you chose to handle URLs yourself. */
       event: ChatListenerEvent.HANDLE_URL;
-      /** The clicked URL and the chat it originated from. */
+      /** The URL that the visitor tapped, and the chat that it came from. */
       body: {
-        /** The URL that was clicked. */
+        /** The URL that the visitor tapped. */
         url: string;
-        /** The chat in which the URL was clicked. */
+        /** The chat where the visitor tapped the URL. */
         chat: SalesIQChat;
       };
     };
 
 /**
- * Enumerates the chat lifecycle events delivered to `ZohoSalesIQ.Chat.addListener()` via the
- * payload's `event` field.
+ * Lists the chat events that `ZohoSalesIQ.Chat.addListener()` receives in the `event` field
+ * of its data.
  */
 export enum ChatListenerEvent {
   /**
-   * Invoked when a chat is picked up.
+   * Called when an operator picks up a chat.
    */
   CHAT_ATTENDED = 'EVENT_CHAT_ATTENDED',
 
   /**
-   * Invoked when a chat is ended.
+   * Called when a chat ends.
    */
   CHAT_CLOSED = 'EVENT_CHAT_CLOSED',
 
   /**
-   * Invoked when feedback is given by the visitor.
+   * Called when the visitor gives feedback.
    */
   FEEDBACK_RECEIVED = 'EVENT_FEEDBACK_RECEIVED',
 
   /**
-   * Invoked when a chat is missed.
+   * Called when a chat is missed.
    */
   CHAT_MISSED = 'EVENT_CHAT_MISSED',
 
   /**
-   * Invoked when a chat is initiated.
+   * Called when a chat starts.
    */
   CHAT_OPENED = 'EVENT_CHAT_OPENED',
 
   /**
-   * Invoked when the position in the queue of a queued chat changes.
+   * Called when the queue position of a waiting chat changes.
    */
   CHAT_QUEUE_POSITION_CHANGED = 'EVENT_CHAT_QUEUE_POSITION_CHANGED',
 
   /**
-   * Invoked when a chat is rated by the visitor.
+   * Called when the visitor rates a chat.
    */
   RATING_RECEIVED = 'EVENT_RATING_RECEIVED',
 
   /**
-   * Invoked when a chat is reopened.
+   * Called when a chat is reopened.
    */
   CHAT_REOPENED = 'EVENT_CHAT_REOPENED',
 
   /**
-   * Invoked when the unread count is changed.
+   * Called when the number of unread messages changes.
    */
   CHAT_UNREAD_COUNT_CHANGED = 'EVENT_CHAT_UNREAD_COUNT_CHANGED',
 
   /**
-   * Invoked when a URL in the chat is clicked.
+   * Called when the visitor taps a URL in the chat.
    */
   HANDLE_URL = 'EVENT_HANDLE_URL',
 
   /**
-   * Invoked when a chat action is to be executed. {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-chatactions-v2.html Learn More}
+   * Called when the visitor taps an action on an operator or bot card, and the chat action needs to run. {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-chatactions-v2.html Learn More}
    */
   PERFORM_CHATACTION = 'EVENT_PERFORM_CHATACTION',
 
   /**
-   * Invoked when a chat window is closed.
+   * Called when a chat window closes.
    */
   CHAT_VIEW_CLOSED = 'EVENT_CHATVIEW_CLOSED',
 
   /**
-   * Invoked when a chat window is opened.
+   * Called when a chat window opens.
    */
   CHAT_VIEW_OPENED = 'EVENT_CHATVIEW_OPENED',
 
   /**
-   * Invoked when a custom trigger is executed. {@link http://www.zoho.com/salesiq/help/developer-section/react-native-sdk-custom-trigger.html Learn More}
+   * Called when a custom trigger runs. {@link http://www.zoho.com/salesiq/help/developer-section/react-native-sdk-custom-trigger.html Learn More}
    */
   CUSTOM_TRIGGER = 'EVENT_CUSTOMTRIGGER',
 
   /**
-   * Invoked when a bot has been triggered.
+   * Called when a bot is triggered.
    *
-   * Note: Android only
+   * Note: This works only on Android.
    */
   BOT_TRIGGER = 'EVENT_BOT_TRIGGER',
 
   /**
-   * Invoked when a trigger chat has expired.
+   * Called when a chat that a trigger started has expired.
    */
   CHAT_EXPIRED = 'EVENT_CHAT_EXPIRED',
 }

@@ -7,40 +7,40 @@ import { SIQFeedbackTheme } from './SIQFeedbackTheme';
 import { SIQInAppNotificationTheme } from './SIQInAppNotificationTheme';
 import { SIQLauncherTheme } from './SIQLauncherTheme';
 import { SIQNavigationTheme } from './SIQNavigationTheme';
-import { SIQNoNetworkBannnerTheme } from './SIQNoNetworkBannnerTheme';
+import { SIQNoNetworkBannerTheme } from './SIQNoNetworkBannerTheme';
 import { SIQOfflineBannerTheme } from './SIQOfflineBannerTheme';
 import { SIQTabBarTheme } from './SIQTabBarTheme';
 
 /**
- * Aggregates the appearance customization options for the iOS SalesIQ SDK. Set a global
- * {@link ZSIQTheme.themeColor themeColor} and fine-tune each screen through its dedicated
- * sub-theme, then apply it via the SDK's theme API.
+ * Holds all the appearance options of the SalesIQ iOS SDK. Set a global
+ * {@link ZSIQTheme.themeColor themeColor}, and adjust each screen through its own
+ * sub-theme. Then apply it with the theme API of the SDK.
  */
 export default class ZSIQTheme {
-  /** The global accent/theme color applied across the SDK UI. */
+  /** The main brand color of the SDK screens. Many other properties use this color when you do not set them. */
   themeColor = 'null'; //No I18N
-  /** Appearance customization for the chat launcher (the floating launcher button and its unread badge). */
+  /** The appearance options of the chat launcher, which are the floating launcher button and its unread badge. */
   Launcher = new SIQLauncherTheme();
-  /** Appearance customization for the tab bar (background and active/inactive tab colors). */
+  /** The appearance options of the tab bar, which are the background and the colors of active and inactive tabs. */
   TabBar = new SIQTabBarTheme();
-  /** Appearance customization for the navigation bar (background, title, and tint colors). */
+  /** The appearance options of the navigation bar, which are the background, title, and tint colors. */
   Navigation = new SIQNavigationTheme();
-  /** Appearance customization for the empty-state view (background, text, and start-chat button). */
+  /** The appearance options of the empty state view, which are the background, the text, and the start chat button. */
   EmptyView = new SIQEmptyViewTheme();
-  /** Appearance customization for the offline banner shown when the brand is offline. */
+  /** The appearance options of the offline banner, which appears when the brand is offline. */
   OfflineBanner = new SIQOfflineBannerTheme();
-  /** Appearance customization for the no-network / waiting-for-network banner. */
-  NetworkWaitingBanner = new SIQNoNetworkBannnerTheme();
-  /** Appearance customization for the conversations list (background and list items). */
+  /** The appearance options of the banner that appears when there is no network, or while the SDK waits for the network. */
+  NetworkWaitingBanner = new SIQNoNetworkBannerTheme();
+  /** The appearance options of the conversation list, which are the background and the list items. */
   Conversation = new SIQConversationTheme();
-  /** Appearance customization for the FAQ / articles screens (header, list items, and article view). */
+  /** The appearance options of the FAQ and article screens, which are the header, the list items, and the article view. */
   FAQ = new SIQFAQTheme();
-  /** Appearance customization for the chat window (messages, banners, input, attachments, etc.). */
+  /** The appearance options of the chat window, such as messages, banners, the input, and attachments. */
   Chat = new SIQChatWindowTheme();
-  /** Appearance customization for the pre-chat / offline form (fields, buttons, and checkboxes). */
+  /** The appearance options of the pre-chat form and the offline form, which are the fields, buttons, and checkboxes. */
   Form = new SIQChatFormTheme();
-  /** Appearance customization for the feedback screen (text, skip/submit buttons, and input field). */
+  /** The appearance options of the feedback screen, which are the text, the skip and submit buttons, and the input field. */
   Feedback = new SIQFeedbackTheme();
-  /** Appearance customization for the in-app notification banner (title, subtitle, background, and corners). */
+  /** The appearance options of the in-app notification banner, which are the title, subtitle, background, and corners. */
   InAppNotification = new SIQInAppNotificationTheme();
 }

@@ -1,4 +1,4 @@
-[![SupportedLanguages](https://img.shields.io/badge/Platforms-iOS%20%7C%20%20Android-green.svg)](https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-installation.html) [![Version](https://img.shields.io/badge/version-1.0.0--beta.1-blue.svg)](https://mobilisten.io/)
+[![SupportedLanguages](https://img.shields.io/badge/Platforms-iOS%20%7C%20%20Android-green.svg)](https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-installation.html) [![Version](https://img.shields.io/badge/version-1.0.0-blue.svg)](https://mobilisten.io/)
 
 # React Native module for SalesIQ Mobilisten Calls SDK
 
@@ -9,22 +9,12 @@ Ensure that your project meets the following requirements:
 
 - Minimum Android Version: Android 6.0 (Marshmallow) (API Level 23)
 - Compile SDK Version: 35 (Android 15)
-- Required Permissions:
-  - android.permission.INTERNET (Required for network operations)
-  - android.permission.POST_NOTIFICATIONS
-  - android.permission.FOREGROUND_SERVICE_SPECIAL_USE
-  - android.permission.FOREGROUND_SERVICE_PHONE_CALL
-  - android.permission.FOREGROUND_SERVICE_MICROPHONE
-  - android.permission.MANAGE_OWN_CALLS
-  - android.hardware.sensor.proximity
-  - android.permission.BLUETOOTH_CONNECT
-  - android.permission.USE_FULL_SCREEN_INTENT
-  - android.permission.MODIFY_AUDIO_SETTINGS
-  - android.permission.SYSTEM_ALERT_WINDOW
-  - android.permission.RECORD_AUDIO
-  - android.permission.VIBRATE
+- Permissions: The SDK adds the permissions that every call needs to your app's manifest. Two more are
+  optional. Google Play restricts both, so add them only if your app needs them:
+  - android.permission.USE_FULL_SCREEN_INTENT (Shows an incoming call over the lock screen.)
+  - android.permission.SYSTEM_ALERT_WINDOW (Lets the floating call view stay on the screen over other apps.)
 
-**iOS**: iOS 13 or above is required.
+**iOS**: iOS 15 or above is required.
 
 ## Installation
 Follow the below steps given below to complete installation of **Mobilisten** in your React-Native app.
@@ -44,20 +34,15 @@ react-native link @react-native-zohosalesiq/mobilisten-core @react-native-zohosa
 
 1. Navigate to the `ios` folder in the project directory.
 
-2. Run the `pod repo update && pod install` command from the `ios` directory.
+2. Run the `pod install` command from the `ios` directory. If your app uses the Swift Package Manager mode
+   of React Native 0.88 or later, run `npx react-native spm` instead.
 
-For the RNZohoSalesIQ version below `10.0.0`:
+Xcode downloads the native iOS SDK (11.2.1) from GitHub as a Swift package when it builds your app, so the
+build machine needs access to `github.com`. The SDK needs React Native 0.75 or later.
 
-1. Open your podfile.
-
-2. Add the "/ios" to the path for the RNZohoSalesIQ pod, as shown below.
-
-```ruby
-pod 'RNZohoSalesIQ', :path => '../node_modules/@react-native-zohosalesiq/mobilisten/ios'
-```
-3. Run `pod install` after saving the changes made to the Podfile.
-
-> **Note:** If you're updating from the SDK versions below `10.0.0` to above, remove the above path in your `Podfile` and run the `pod install` in the iOS folder.
+> **Note:** Do not add a `pod 'Mobilisten'`, `pod 'MobilistenCalls'` or `pod 'RNZohoSalesIQ'` entry to your
+> `Podfile`. Autolinking adds what the SDK needs. If your `Podfile` has such an entry from an earlier version,
+> remove it and run `pod install` again.
 
 #### Installation steps for Android
 

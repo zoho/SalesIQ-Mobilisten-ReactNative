@@ -1,6 +1,6 @@
 {
   "name": "@react-native-zohosalesiq/mobilisten-core",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0",
   "description": "A React Native module for the ZohoSalesIQ Mobilisten Core",
   "main": "lib/index.js",
   "module": "lib/index.js",
@@ -12,6 +12,7 @@
     "src",
     "cpp",
     "*.podspec",
+    "Package.swift",
     "!ios/build",
     "!android/build",
     "!android/gradle",
@@ -47,7 +48,7 @@
     "type": "git",
     "url": "https://github.com/zoho/SalesIQ-Mobilisten-ReactNative.git"
   },
-  "author": "Rishabh Raghunath <rishabh.r@zohocorp.com>",
+  "author": "Zoho SalesIQ <support@zohosalesiq.com>",
   "license": "MIT",
   "bugs": {
     "email": "support@zohosalesiq.com"
@@ -58,7 +59,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "peerDependencies": {
-    "react-native": ">=0.41.2"
+    "react-native": ">=0.75.0"
   },
   "peerDependenciesMeta": {
     "expo": {
@@ -106,6 +107,9 @@
     "tabWidth": 2,
     "trailingComma": "es5",
     "useTabs": false
+  },
+  "swiftpmConfig": {
+    "name": "RNZohoSalesIQCore"
   },
   "codegenConfig": {
     "name": "RNZohoSalesIQCoreSpec",

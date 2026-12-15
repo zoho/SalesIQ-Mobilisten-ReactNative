@@ -13,6 +13,8 @@ export class SIQMessageTheme {
   Common = new SIQMessageCommonTheme();
   Suggestion = new SIQSuggestionTheme();
   SkipActionButton = new SIQSkipActionButtonTheme();
+  /** The Restart and Setback chips of a bot message. It uses the same options as SkipActionButton. */
+  CommandActionButton = new SIQSkipActionButtonTheme();
   AudioPlayer = new SIQAudioPlayerTheme();
   Selection = new SIQSelectionComponentTheme();
   InputCard = new SIQInputCardTheme();

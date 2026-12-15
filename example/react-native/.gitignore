@@ -1,0 +1,7 @@
+# The bare React Native sample. The repo root .gitignore covers node_modules, Pods and build output.
+
+# Per-developer Firebase config for iOS push (provide your own). Never commit.
+ios/mobilistensampleapp/GoogleService-Info.plist
+
+# Kotlin compiler daemon state
+android/.kotlin/

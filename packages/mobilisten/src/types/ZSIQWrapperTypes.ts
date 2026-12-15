@@ -1,3 +1,4 @@
+import type { SalesIQTimeoutType } from './SalesIQTimeoutType';
 import type { ZSIQLauncherTypes } from './../components/launcher/types/Launcher';
 import type { ZSIQKnowledgeBaseTypes } from './../components/knowledgebase/types/KnowledgeBase';
 import type { SIQScreen } from '../components/screen/types/Screen';
@@ -13,8 +14,8 @@ import {
 import { EmitterSubscription } from 'react-native';
 
 /**
- * The set of language codes accepted by {@link ZSIQWrapperTypes.setLanguage ZohoSalesIQ.setLanguage()}
- * to override the language of the SalesIQ chat UI (for example `fr`, `de`, `ja`, `zh_TW`).
+ * The language codes that {@link ZSIQWrapperTypes.setLanguage ZohoSalesIQ.setLanguage()} accepts.
+ * Use one to change the language of the SalesIQ chat UI, for example `fr`, `de`, `ja`, or `zh_TW`.
  */
 export type SalesIQLanguageCodes =
   | 'fr'
@@ -65,82 +66,83 @@ export type SalesIQLanguageCodes =
   | 'en'
   | 'ca';
 
-/** An error passed to SDK callbacks, carrying an optional error code and message. */
+/** An error that the SDK passes to callbacks. It can include an error code and a message. */
 export type CallbackError = {
   /** The error code, when the SDK provides one. */
   code?: string | number;
-  /** A human-readable description of the error. */
+  /** A description of the error that a person can read. */
   message?: string;
 };
 
-/** Discriminates the two kinds of conversation provider data — secret fields or display fields. */
+/** The two kinds of conversation provider data, which are secret fields and display fields. */
 export type SalesIQDataType = 'secretFields' | 'displayFields';
 
-/** Base type for the conversation provider data payloads passed to {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}. */
+/** The base type of the conversation provider data that you pass to {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}. */
 export type SalesIQBaseData = {};
 
-/** Refreshes the secret fields for a conversation via {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}. */
+/** The data that refreshes the secret fields of a conversation through {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}. */
 export type SecretFieldsSalesIQData = SalesIQBaseData & {
-  /** Marks this payload as the secret-fields type. */
+  /** Marks this data as the secret fields type. */
   type: 'secretFields';
-  /** Conversation identifier. */
+  /** The ID of the conversation. */
   conversationId: string;
 };
 
-/** Refreshes the display fields for a conversation via {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}. */
+/** The data that refreshes the display fields of a conversation through {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}. */
 export type DisplayFieldsSalesIQData = SalesIQBaseData & {
-  /** Marks this payload as the display-fields type. */
+  /** Marks this data as the display fields type. */
   type: 'displayFields';
-  /** Conversation identifier. */
+  /** The ID of the conversation. */
   conversationId: string;
 };
 
 /**
- * Identifies which conversation data to refresh via {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}:
- * the type (`'displayFields'` or `'secretFields'`) and the conversation it applies to.
+ * Identifies the conversation data to refresh through {@link ZSIQWrapperTypes.refreshData ZohoSalesIQ.refreshData()}.
+ * It names the type, `'displayFields'` or `'secretFields'`, and the conversation that it applies to.
  */
 export type SalesIQData = SecretFieldsSalesIQData | DisplayFieldsSalesIQData;
 
-/** Basic visitor information (name, email, phone, and custom key-value fields). */
+/** The basic information of a visitor, which includes the name, email address, phone number, and custom key-value fields. */
 export type ZSIQVisitorInfo = {
   /** The visitor's name. */
   name?: string;
   /** The visitor's email address. */
   email?: string;
-  /** The visitor's phone/contact number. */
+  /** The phone number of the visitor. */
   phone?: string;
-  /** Additional custom key-value information to associate with the visitor. */
+  /** More information about the visitor, as custom key-value pairs. */
   customInfo?: Record<string, string>;
 };
 
 /**
- * A path matching rule for {@link SalesIQUriScheme}, mirroring Android IntentFilter path attributes.
+ * A rule that matches the path of a URI for {@link SalesIQUriScheme}. It works like the path attributes of an Android IntentFilter.
  */
 export type SalesIQUriSchemePath = {
-  /** The kind of path match to perform — exact match, prefix, suffix, or a pattern. */
+  /** How the path is matched. It can be an exact match, a prefix, a suffix, or a pattern. */
   type: 'exact' | 'prefix' | 'suffix' | 'pattern';
-  /** The path string (or pattern) to match against, interpreted per {@link SalesIQUriSchemePath.type type}. */
+  /** The path or pattern to match. The SDK reads it based on the {@link SalesIQUriSchemePath.type type}. */
   value: string;
 };
 
 /**
- * Models the `<data>` element of an Android intent filter for URI matching.
- * Mirrors the native Android `SalesIQUriScheme` class.
+ * Represents the `<data>` element of an Android intent filter, which the SDK uses to match URIs.
+ * It works like the native Android `SalesIQUriScheme` class.
  */
 export type SalesIQUriScheme = {
-  /** The URI scheme (e.g., "http", "https", "myapp"). Required. */
+  /** The URI scheme, for example "http", "https", or "myapp". This field is required. */
   scheme: string;
-  /** Hostnames to match (e.g., "example.com"). */
+  /** The host names to match, for example "example.com". */
   hosts?: string[];
-  /** Path matching rules. */
+  /** The rules that match the path of the URI. */
   paths?: SalesIQUriSchemePath[];
 };
 
 /**
- * The set of runtime configuration flags that can be toggled with
- * {@link ZSIQWrapperTypes.updateConfiguration ZohoSalesIQ.updateConfiguration()} — for example disabling
- * neutral chat ratings, tracking storage usage or app install/update times, and skipping the
- * homepage in the chat start flow.
+ * The configuration flags that you can change at runtime with
+ * {@link ZSIQWrapperTypes.updateConfiguration ZohoSalesIQ.updateConfiguration()}. For example, you can
+ * turn off the neutral chat rating, track storage usage or the app install and update times, and skip
+ * the homepage when a chat starts. Some keys work on only one platform. The other platform ignores them,
+ * and the bridge logs the skip.
  */
 export type Configuration =
   | 'NeutralRatingDisabled'
@@ -152,87 +154,93 @@ export type Configuration =
   | 'ChatBotCarousalCardImageVisibility'
   | 'HideCreditCardMaskingConsentAlert'
   | 'DontNeedHomePageInStartFlow'
-  | 'ChatFallbackDepartmentsOnReopenIfOffline';
+  | 'ChatFallbackDepartmentsOnReopenIfOffline'
+  | 'ConnectionUIDelayDuration'
+  | 'IncludeVisitorInfoInConversationInfo'
+  | 'StopAVLibraryInitialization'
+  | 'FeedbackCardsDeletionExpiryDuration'
+  | 'ReplyEnabled'
+  | 'AllowTriggersInsideSDKChatWidget';
 
-/** A visitor location passed to {@link ZSIQWrapperTypes.setVisitorLocation ZohoSalesIQ.setVisitorLocation()}. */
+/** The location of a visitor that you pass to {@link ZSIQWrapperTypes.setVisitorLocation ZohoSalesIQ.setVisitorLocation()}. */
 type VisitorLocationType = {
-  /** The location's latitude. */
+  /** The latitude of the location. */
   latitude?: number;
-  /** The location's longitude. */
+  /** The longitude of the location. */
   longitude?: number;
-  /** The country name. */
+  /** The name of the country. */
   country?: string;
-  /** The city name. */
+  /** The name of the city. */
   city?: string;
-  /** The state or province name. */
+  /** The name of the state or province. */
   state?: string;
   /** The ISO country code. */
   countryCode?: string;
-  /** The postal/ZIP code. */
+  /** The postal code or ZIP code. */
   zipCode?: string;
 };
 
-/** Launcher button properties passed to {@link ZSIQWrapperTypes.setLauncherPropertiesForAndroid ZohoSalesIQ.setLauncherPropertiesForAndroid()} (Android only). */
+/** The launcher properties that you pass to {@link ZSIQWrapperTypes.setLauncherPropertiesForAndroid ZohoSalesIQ.setLauncherPropertiesForAndroid()}. This works only on Android. */
 type ZSIQLauncherPropTypes = {
-  /** The launcher positioning mode — floating or static. */
+  /** How the launcher is placed on the screen, which is floating or static. */
   mode?: LauncherProps.MODE_FLOATING | LauncherProps.MODE_STATIC;
-  /** Horizontal offset, in pixels. */
+  /** The horizontal offset, in pixels. */
   x?: number;
   /**
-   * Vertical offset, in pixels, measured from the **bottom** of the screen (Android only).
-   * Mirrors the native Android `LauncherProperties.setYFromBottom()`.
+   * The vertical offset, in pixels, measured from the **bottom** of the screen. This works only on Android.
+   * It matches the native Android `LauncherProperties.setYFromBottom()`.
    */
   yFromBottom?: number;
-  /** The horizontal edge the launcher is anchored to (left or right). */
+  /** The horizontal edge that the launcher is attached to, which is left or right. */
   horizontalDirection?:
     | LauncherProps.HORIZONTAL_LEFT
     | LauncherProps.HORIZONTAL_RIGHT;
-  /** The vertical edge the launcher is anchored to (top or bottom). */
+  /** The vertical edge that the launcher is attached to, which is top or bottom. */
   verticalDirection?:
     | LauncherProps.VERTICAL_TOP
     | LauncherProps.VERTICAL_BOTTOM;
-  /** Custom icon (resource name) for the launcher's default state. */
+  /** The resource name of a custom icon for the default state of the launcher. */
   icon?: string;
-  /** Custom icon (resource name) for the launcher's chat state. */
+  /** The resource name of a custom icon for the chat state of the launcher. */
   chatIcon?: string;
-  /** Custom icon (resource name) for the launcher's call state. */
+  /** The resource name of a custom icon for the call state of the launcher. */
   callIcon?: string;
-  /** Custom icon (resource name) for the launcher's create state. */
+  /** The resource name of a custom icon for the create state of the launcher. */
   createIcon?: string;
-  /** Custom icon (resource name) for the launcher's close/dismiss control. */
+  /** The resource name of a custom icon for the close control of the launcher. */
   closeIcon?: string;
 };
 
-/** A single font face used within {@link SIQFont}. */
+/** A single font face in an {@link SIQFont}. */
 type SIQFontType = {
-  /** The file path to the font file. */
+  /** The path of the font file. */
   path?: string;
 };
 
-/** A custom font family passed to {@link ZSIQWrapperTypes.setCustomFont ZohoSalesIQ.setCustomFont()}. */
+/** A custom font family that you pass to {@link ZSIQWrapperTypes.setCustomFont ZohoSalesIQ.setCustomFont()}. */
 type SIQFont = {
-  /** The regular-weight font face. */
+  /** The font face for regular weight. */
   regular?: SIQFontType;
-  /** The medium-weight font face. */
+  /** The font face for medium weight. */
   medium?: SIQFontType;
 };
 
-/** A department associated with the SalesIQ brand. */
+/** A department in the SalesIQ brand. */
 export interface Department {
-  /** The department's unique identifier. */
+  /** The unique ID of the department. */
   id?: string;
-  /** The department's name. */
+  /** The name of the department. */
   name?: string;
-  /** Whether the department is currently available. */
+  /** Whether the department is available now. */
   available?: boolean;
 }
 
 /**
- * Presents the SalesIQ SDK UI, optionally showing the homepage first.
- * @param screen - The SDK screen to present (see {@link SIQScreen}). When
- * omitted, the SDK's default UI is opened.
- * @param showHomepage - Whether to show the homepage before the requested screen.
- * @returns A Promise resolving to `true` when the UI is presented successfully.
+ * Opens the SalesIQ UI of the SDK. It can show the homepage first.
+ * @param screen - The screen of the SDK to open. For the screens, see {@link SIQScreen}.
+ * If you do not pass a screen, the SDK opens its default UI.
+ * @param showHomepage - Whether to show the homepage before the screen that you request.
+ * @returns A Promise that resolves to `true` when the UI opens.
  */
 export type PresentFunction = (
   screen?: SIQScreen | null,
@@ -240,32 +248,32 @@ export type PresentFunction = (
 ) => Promise<boolean>;
 
 /**
- * The main Mobilisten SDK surface, exposed as the `ZohoSalesIQ` object. It provides the
- * top-level APIs to initialize the SDK, present its screens, manage visitors and chats,
- * customise the UI, and subscribe to SDK events.
+ * Provides the main APIs of the SDK through the `ZohoSalesIQ` object. With them, you can
+ * initialize the SDK, open its screens, manage visitors and chats, customize the UI, and
+ * listen to SDK events.
  */
 export interface ZSIQWrapperTypes {
   /**
-   * This API is used to initialize Mobilisten with an appKey and accessKey generated from the SalesIQ console for a specific bundle ID.
-   * @param configuration - The SalesIQ configuration (app key, access key, and optional visitor authentication) used to initialize Mobilisten.
+   * Initializes the SDK with the App Key and Access Key that you generated in the SalesIQ console for your bundle ID.
+   * @param configuration - The SalesIQ configuration that initializes the SDK. It holds the App Key, the Access Key, and an optional visitor authentication.
    * @returns
    */
   initialize: (configuration: SalesIQConfiguration) => Promise<void>;
 
   /**
-   * This API is used to initialize Mobilisten with an appKey and accessKey generated from the SalesIQ console for a specific bundle ID.
-   * @param appKey - The app key generated from the SalesIQ console for your app's bundle ID.
-   * @param accessKey - The access key generated from the SalesIQ console for your app's bundle ID.
+   * Initializes the SDK with the App Key and Access Key that you generated in the SalesIQ console for your bundle ID.
+   * @param appKey - The App Key that you generated in the SalesIQ console for the bundle ID of your app.
+   * @param accessKey - The Access Key that you generated in the SalesIQ console for the bundle ID of your app.
    * @returns
    * @deprecated Use {@link initialize ZohoSalesIQ.initialize()} instead.
    */
   init: (appKey: string, accessKey: string) => void;
 
   /**
-   * This API is used to initialize Mobilisten with an appKey and accessKey generated from the SalesIQ console for a specific bundle ID, invoking a callback once initialization completes.
-   * @param appKey - The app key generated from the SalesIQ console for your app's bundle ID.
-   * @param accessKey - The access key generated from the SalesIQ console for your app's bundle ID.
-   * @param callback - Invoked with `true` when initialization succeeds, `false` otherwise.
+   * Initializes the SDK with the App Key and Access Key that you generated in the SalesIQ console for your bundle ID. The callback is called when the initialization completes.
+   * @param appKey - The App Key that you generated in the SalesIQ console for the bundle ID of your app.
+   * @param accessKey - The Access Key that you generated in the SalesIQ console for the bundle ID of your app.
+   * @param callback - Called with `true` when the initialization succeeds, or with `false` when it fails.
    * @returns
    * @deprecated Use {@link initialize ZohoSalesIQ.initialize()} instead.
    */
@@ -276,84 +284,83 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This API is used to customise the font of the SalesIQ UI.
-   * @param font - The custom font family to apply, providing the `regular` and `medium` font file paths.
+   * Sets a custom font for the SalesIQ UI.
+   * @param font - The custom font family to use. It gives the paths of the `regular` and `medium` font files.
    * @returns
    */
   setCustomFont: (font: SIQFont) => void;
 
   /**
-   * Presents the SalesIQ SDK on a specific screen.
-   * @param screen - Which screen to open (see {@link SIQScreen}).
+   * Opens the SDK on a specific screen.
+   * @param screen - The screen to open. For the screens, see {@link SIQScreen}.
    * @param showHomepage - Whether to show the homepage first.
-   * @returns A Promise resolving to `true` when the SDK is presented successfully.
+   * @returns A Promise that resolves to `true` when the SDK opens.
    */
   present: PresentFunction;
 
   /**
-   * This API lets you configure language preferences for the embedded chat widget in your mobile application.
-   * @param languageCode - The language to apply to the chat widget (see {@link SalesIQLanguageCodes}).
+   * Sets the language of the chat widget in your app.
+   * @param languageCode - The language of the chat widget. For the codes, see {@link SalesIQLanguageCodes}.
    * @returns
    */
   setLanguage: (languageCode: SalesIQLanguageCodes) => void;
 
   /**
-   * This API lets you set a default department to which you would like to route all the chat requests placed by the visitors.
-   * @param departmentName
+   * Sets the default department that all chat requests from visitors are routed to.
+   * @param departmentName - The name of the department.
    * @returns
    */
   setDepartment: (departmentName: string) => void;
 
   /**
-   * This API lets you specify the email address of a particular operator, to whom you would like to route all the incoming chat requests.
-   * @param operatorMailID - The email address of the operator to route incoming chat requests to.
+   * Routes all incoming chat requests to the operator with the given email address.
+   * @param operatorMailID - The email address of the operator who gets the incoming chat requests.
    * @returns
    * @deprecated Use {@link ChatTypes.Chat.setOperatorEmail ZohoSalesIQ.Chat.setOperatorEmail} instead.
    */
   setOperatorEmail: (operatorMailID: string) => void;
 
   /**
-   * This API lets you to dynamically set the profile picture of the operator to whom the chat will be routed to in the embedded chat widget icon.
+   * Shows the profile picture of the operator that the chat is routed to on the chat widget icon.
    *
-   * Note: By default, pictures of the operators will not be set on the chat widget icon.
-   * @param visibility - `true` to show the operator's picture on the chat widget icon, `false` to hide it.
+   * Note: By default, the chat widget icon does not show the pictures of operators.
+   * @param visibility - `true` to show the picture of the operator on the chat widget icon, or `false` to hide it.
    * @returns
    * @deprecated Use {@link ZSIQLauncherTypes.Launcher.showOperatorImage ZohoSalesIQ.Launcher.showOperatorImage} instead.
    */
   showOperatorImageInLauncher: (visibility: boolean) => void;
 
   /**
-   * This API will set offline banner in chat window during the non-business hours and when the agents are busy inorder to help the visitors leave a message even when agents are unavailable.
-   * @param visibility - `true` to show the offline message banner, `false` to hide it.
+   * Shows an offline banner in the chat window outside business hours and when operators are busy. The banner helps visitors leave a message when no operator is available.
+   * @param visibility - `true` to show the offline message banner, or `false` to hide it.
    * @returns
    * @deprecated Use {@link ChatTypes.Chat.showOfflineMessage ZohoSalesIQ.Chat.showOfflineMessage} instead.
    */
   showOfflineMessage: (visibility: boolean) => void;
 
   /**
-   * This API can be used to end the specified chat if it is in an open state.
-   * @param chatID - Chat ID
+   * Ends the given chat if it is open.
+   * @param chatID - The ID of the chat to end.
    * @returns
    * @deprecated Use {@link ChatTypes.Chat.end ZohoSalesIQ.Chat.end} instead.
    */
   endChat: (chatID: string) => void;
 
   /**
-   * This API is used to get a list of all the chats had by a visitor along with the details of each chat. It returns an array of VisitorChat objects.
-   * @param callback - (error, chats) => void
+   * Returns all the chats of the visitor, with the details of each chat. It returns an array of `SalesIQChat` objects.
+   * @param callback - Called with an error, if any, and the chats of the visitor.
    * @returns
    *
-   * Note: A Promise-based `Chat.getList` is planned as the replacement, re-modelled
-   * around `SalesIQConversation`; until that lands, use this callback-based API.
+   * Note: To get the chats as a `Promise`, use `ZohoSalesIQ.Chat.getList`.
    */
   getChats: (
     callback: (error: CallbackError, chats: SalesIQChat[] | null) => void
   ) => void;
 
   /**
-   * This API lets you obtain a list of chats and additionally provides a filter parameter to let you filter out the type of chats based on their current status.
-   * @param filter - The chat status to filter by (e.g. open, closed, waiting).
-   * @param callback - Invoked with an error (if any) and the filtered array of chats, or `null`.
+   * Returns the chats of the visitor that have the given status.
+   * @param filter - The chat status to filter by, for example open, closed, or waiting.
+   * @param callback - Called with an error, if any, and the filtered array of chats, or `null`.
    * @returns
    */
   getChatsWithFilter: (
@@ -413,34 +420,34 @@ export interface ZSIQWrapperTypes {
   setVisitorContactNumber: (contactNumber: string) => void;
 
   /**
-   * This API would let you add additional information about the visitors and display it to the operators of your firm in the pane right beside their chat windows while conversing with the visitors.
-   * @param key
-   * @param value
+   * Adds more information about the visitor. Operators see it in the pane beside the chat window while they chat with the visitor.
+   * @param key - The name of the information.
+   * @param value - The value of the information.
    * @returns
    * @deprecated Use `ZohoSalesIQ.Visitor.updateProfile()` instead.
    */
   setVisitorAddInfo: (key: string, value: string) => void;
 
   /**
-   * This API would let you auto-fill a pre-defined question in the message boxes when the visitor tries to initiate a chat with the operators of your firm.
-   * @param question - The pre-defined question to auto-fill in the message box.
+   * Fills the message box with a predefined question when the visitor starts a chat with your operators.
+   * @param question - The predefined question that fills the message box.
    * @returns
    * @deprecated Use {@link ChatTypes.Chat.setQuestion ZohoSalesIQ.Chat.setQuestion} instead.
    */
   setQuestion: (question: string) => void;
 
   /**
-   * This API allows you to set the title for the conversations list screen within the Mobilisten SDK.
-   * @param title
+   * Sets the title of the conversation list screen in the SDK.
+   * @param title - The title of the conversation list screen.
    * @returns
    */
   setConversationListTitle: (title: string) => void;
 
   /**
-   * This API can be used to fetch the image of the person who has attended the chat.
-   * @param attenderId - The id of the attender/operator whose image should be fetched.
-   * @param fetchDefaultImage - `true` to return the default placeholder image when the attender has no custom image.
-   * @param callback - Invoked with an error (if any) and the fetched image data.
+   * Returns the image of the operator who attended the chat.
+   * @param attenderId - The ID of the operator whose image you want.
+   * @param fetchDefaultImage - `true` to return the default placeholder image when the operator has no custom image.
+   * @param callback - Called with an error, if any, and the image data.
    * @returns
    * @deprecated Use {@link ChatTypes.Chat.fetchAttenderImage ZohoSalesIQ.Chat.fetchAttenderImage} instead.
    */
@@ -451,10 +458,10 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This API allows you to register a user using a unique ID with the SalesIQ SDK. If your application has login and logout life cycles, you can enroll your visitor and their activity in the SDK will be synchronized across multiple platforms.
+   * Registers a visitor with a unique ID in the SDK. If your app has sign-in and sign-out, register the visitor when they sign in. The SDK then syncs their activity across platforms.
    *
-   * @param visitorId - The unique ID identifying the visitor to register.
-   * @param callback - Invoked with an error (if any) and a boolean result indicating whether registration succeeded.
+   * @param visitorId - The unique ID of the visitor to register.
+   * @param callback - Called with an error, if any, and a boolean that tells whether the registration succeeded.
    * @returns
    */
   registerVisitor: {
@@ -465,30 +472,31 @@ export interface ZSIQWrapperTypes {
   };
 
   /**
-   * You can change the default SDK theme color using the .setThemeColorforiOS() property. The default theme Color of the SDK is a shade of blue. Any modifications to the .setThemeColorforiOS() property will be applied across all screens in the Mobilisten UI for iOS devices.
-   * @param hexcode - The hex color code (e.g. `"#RRGGBB"`) to apply as the SDK theme color on iOS.
+   * Changes the theme color of the SDK on iOS. The new color applies to all screens of the SDK UI on iOS devices.
+   * @param hexcode - The hex color code of the theme color on iOS, for example `"#RRGGBB"`.
    * @returns
    */
   setThemeColorforiOS: (hexcode: string) => void;
 
   /**
-   * This API can be used to enable in-app notifications for the embedded mobile SDK.
+   * Turns on in-app notifications for the SDK.
    * @returns
    * @deprecated Use {@link ZSIQNotificationTypes.Notification.enableInAppNotification ZohoSalesIQ.Notification.enableInAppNotification(true)} instead.
    */
   enableInAppNotification: () => void;
 
   /**
-   * This API can be used to disable in-app notifications for the embedded mobile SDK.
+   * Turns off in-app notifications for the SDK.
    * @returns
    * @deprecated Use {@link ZSIQNotificationTypes.Notification.enableInAppNotification ZohoSalesIQ.Notification.enableInAppNotification(false)} instead.
    */
   disableInAppNotification: () => void;
 
   /**
-   * This API allows you to unregister a user once they are registered using the .registerVisitor() API. If your application has login and logout life cycles, you can unregister a visitor during a session logout which would clear any data the SDK may hold such as past conversations had by the registered user.
+   * Unregisters a visitor that you registered with the {@link registerVisitor} API. If your app has sign-in and sign-out, unregister the visitor when they sign out.
+   * This clears the data that the SDK holds for the visitor, such as their past conversations.
    *
-   * @param callback - Invoked with an error (if any) when the visitor is unregistered.
+   * @param callback - Called with an error, if any, when the visitor is unregistered.
    * @returns
    */
   unregisterVisitor: {
@@ -496,18 +504,18 @@ export interface ZSIQWrapperTypes {
   };
 
   /**
-   * This API lets you set an apt title for each and every screen in your application, thus making it easy for you to track down the trail of your visitors when they navigate through the screens of your mobile app.
-   * @param title - The page title to associate with the current screen for visitor tracking.
+   * Sets a title for a screen in your app. With screen titles, you can follow the path that visitors take through your app.
+   * @param title - The page title of the current screen, which is used to track the visitor.
    * @returns
    * @deprecated Use {@link ZSIQTrackingTypes.Tracking.setPageTitle ZohoSalesIQ.Tracking.setPageTitle} instead.
    */
   setPageTitle: (title: string) => void;
 
   /**
-   * This API allows you to register any custom action that you have created
+   * Registers a custom action that you created.
    *
    *
-   * Note: It is mandatory to register any custom actions that are used in the bot script. If an action is not registered, it cannot be used within chat.
+   * Note: You must register every custom action that the bot script uses. An action that is not registered cannot be used in the chat.
    * @param actionName - The name of the custom action to register.
    * @returns
    * @deprecated Use {@link ZSIQChatActionsTypes.ChatActions.register ZohoSalesIQ.ChatActions.register} instead.
@@ -515,10 +523,10 @@ export interface ZSIQWrapperTypes {
   registerChatAction: (actionName: string) => void;
 
   /**
-   * This API allows you to unregister an action by using the name it is registered with.
+   * Unregisters the custom action with the given name.
    *
    *
-   * Note: Once an action is unregistered, it will no longer be available for use in chat.
+   * Note: After you unregister an action, it can no longer be used in the chat.
    * @param actionName - The name of the custom action to unregister.
    * @returns
    * @deprecated Use {@link ZSIQChatActionsTypes.ChatActions.unregister ZohoSalesIQ.ChatActions.unregister} instead.
@@ -526,28 +534,29 @@ export interface ZSIQWrapperTypes {
   unregisterChatAction: (actionName: string) => void;
 
   /**
-   * This API allows you to unregister all custom actions that have been registered using the {@link registerChatAction registerChatAction} API.
+   * Unregisters all the custom actions that you registered with the {@link registerChatAction registerChatAction} API.
    * @returns
    * @deprecated Use {@link ZSIQChatActionsTypes.ChatActions.unregisterAll ZohoSalesIQ.ChatActions.unregisterAll} instead.
    */
   unregisterAllChatActions: () => void;
 
   /**
-   * This API lets you set the timeout for any custom action in seconds. An action is timed out if it has been in progress for a time greater than the set timeout period.
+   * Sets the timeout of custom actions, in seconds. An action times out when it stays in progress for longer than this period.
    *
    * Note: The default timeout period is 30 seconds.
-   * @param timeoutInSec - The custom action timeout duration, in seconds.
+   * @param timeoutInSec - The timeout of custom actions, in seconds.
    * @returns
    * @deprecated Use {@link ZSIQChatActionsTypes.ChatActions.setTimeout ZohoSalesIQ.ChatActions.setTimeout} instead.
    */
   setChatActionTimeout: (timeoutInSec: number) => void;
 
   /**
-   * This API allows you to set a secondary location for a visitor. The secondary location set using this API will be visible within the visitor information page under the Secondary Location section.
-   * The setLocation() API takes an object with specific keys representing the visitor's location as a parameter.
+   * Sets a secondary location for the visitor. Operators see it on the visitor information page, in the **Secondary Location** section.
+   * This method takes an object whose keys describe the location of the visitor.
    *
-   * Note: If the latitude and longitude of the visitor are set using this API, the visitor's device location will be overridden while showing the current location in the map for the location widget. This is applicable only if a pre-selected location is not added within the bot script.
-   * @param location - {@link VisitorLocationType}
+   * Note: If you set the latitude and longitude with this API, the location widget map shows them instead of the device location of the visitor.
+   * This applies only when the bot script does not add a preselected location.
+   * @param location - The location of the visitor, as a {@link VisitorLocationType}.
    * @returns
    */
   setVisitorLocation: (location: VisitorLocationType) => void;
@@ -555,16 +564,16 @@ export interface ZSIQWrapperTypes {
   /**
    *
    * Note: This API was deprecated in version {@link https://github.com/zoho/SalesIQ-Mobilisten-ReactNative/releases/tag/v9.4.0}.
-   * Use,
-   * - ZohoSalesIQ.addListener(),
-   * - ZohoSalesIQ.Chat.addListener() for chat events,
-   * - ZohoSalesIQ.KnowledgeBase.addListener() for KnowledgeBase events,
-   * - ZohoSalesIQ.Notification.addListener() for Notification events,
-   * - ZohoSalesIQ.Launcher.addListener() for Launcher events
+   * Use these methods instead:
+   * - ZohoSalesIQ.addListener() for general events.
+   * - ZohoSalesIQ.Chat.addListener() for chat events.
+   * - ZohoSalesIQ.KnowledgeBase.addListener() for Knowledge Base events.
+   * - ZohoSalesIQ.Notification.addListener() for notification events.
+   * - ZohoSalesIQ.Launcher.addListener() for launcher events.
    *
-   * The Mobilisten React-Native SDK provides various events that developers can use to perform customized actions.
-   * @param type - The name of the event to listen for.
-   * @param listener - Invoked with the event's payload whenever the event is triggered.
+   * Listens to the events of the SDK, so that you can run your own actions when they occur.
+   * @param type - The name of the event to listen to.
+   * @param listener - Called with the data of the event each time the event is triggered.
    * @returns
    * @deprecated
    */
@@ -574,17 +583,17 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This API allows you to sync the SalesIQ theme mode with the device's theme.
+   * Makes the SalesIQ theme mode follow the theme of the device.
    *
-   * Note: Android only
-   * @param sync - `true` to keep the SalesIQ theme mode in sync with the device's light/dark theme, `false` to disable syncing.
+   * Note: This works only on Android.
+   * @param sync - `true` to make the SalesIQ theme follow the light or dark theme of the device, or `false` to stop it.
    * @returns
    */
   syncThemeWithOsForAndroid: (sync: boolean) => void;
 
   /**
-   * This API allows you to programmatically get a list of all the departments that have been associated with the brand in which Mobilisten is configured.
-   * @param callback - Invoked with an error (if any) and the array of departments associated with the brand.
+   * Returns all the departments of the brand that the SDK is configured for.
+   * @param callback - Called with an error, if any, and the array of departments in the brand.
    * @returns
    *
    * @link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-get-departments.html
@@ -595,11 +604,12 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This API is used to check if the user can maintain multiple open chats with support at the same time. The value returned by the API corresponds to the configuration under Settings → Brands → {Your_Brand} → Flow Controls → Parallel conversations.
+   * Checks whether the visitor can have more than one open chat at the same time. The value comes from the **Parallel conversations** setting.
+   * To find it in the SalesIQ console, open **Settings**, select **Brands**, choose your brand, go to **Flow Controls**, then **Parallel conversations**.
    *
-   * Note: It is required that the API must be called only after the SDK has been successfully initialized to receive the accurate configuration state
+   * Note: Call this API only after the SDK initializes. Otherwise, the value may not match your configuration.
    *
-   * @param callback - Invoked with `true` if the visitor is restricted from maintaining multiple open chats, `false` otherwise.
+   * @param callback - Called with `true` if the visitor cannot have more than one open chat, or with `false` otherwise.
    * @returns
    */
   isMultipleOpenChatRestricted: (
@@ -607,24 +617,26 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This method can check if a visitor can initiate a new chat. This property changes based on the business hours and hide embed when offline configurations. If an operator blocks the visitor's IP, the property will also be false. You may use this property if you have implemented a custom support UI where the {@link ZSIQWrapperTypes.openChat() ZohoSalesIQ.openChat()} API allows the visitor to start a new support conversation.
-   * @param callback - Invoked with `true` if the visitor can start a new chat, `false` otherwise.
+   * Checks whether the visitor can start a new chat. The value depends on your business hours and on the setting that hides the chat widget when you are offline.
+   * The value is also `false` if an operator blocks the IP address of the visitor.
+   * Use it when you build your own support UI, where the {@link ZSIQWrapperTypes.openChat() ZohoSalesIQ.openChat()} API lets the visitor start a new conversation.
+   * @param callback - Called with `true` if the visitor can start a new chat, or with `false` otherwise.
    * @returns
    */
   isChatEnabled: (callback: (isEnabled: boolean) => void) => void;
 
   /**
-   * This API can be used to get the count of unread messages.
-   * @param callback - Invoked with the number of unread messages.
+   * Returns the number of unread messages.
+   * @param callback - Called with the number of unread messages.
    * @returns
    */
   getChatUnreadCount: (callback: (unreadCount: number) => void) => void;
 
   /**
-   * You can use this API to customize the position and mode of the Launcher Button. You can choose the mode of the launcher button according to your application needs.
+   * Customizes the position and mode of the launcher button. Choose the mode that suits your app.
    *
    *
-   * @param launcherPropertiesMap - The launcher properties (mode, position, direction, and icon overrides) to apply on Android.
+   * @param launcherPropertiesMap - The launcher properties to use on Android, which are the mode, position, direction, and custom icons.
    * @returns
    *
    * @see {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-launcher-button-customization.html}
@@ -634,50 +646,50 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * Applies a SalesIQ theme on Android using the name of a style resource defined in your app.
-   * @param value - The name of the Android style resource to apply as the SalesIQ theme.
+   * Applies a SalesIQ theme on Android from a style resource in your app.
+   * @param value - The name of the Android style resource to use as the SalesIQ theme.
    * @returns
    */
   setThemeForAndroid: (value: string) => void;
 
   /**
-   * This API is used to override the localizable strings by registering the file name of the ".xcstrings" or ".strings" file containing the custom localized strings.
+   * Replaces the localizable strings of the SDK with your own. Pass the name of the `.xcstrings` or `.strings` file that has your localized strings.
    *
    *
-   * @param fileName - The name of the `.xcstrings` or `.strings` file containing the custom localized strings.
+   * @param fileName - The name of the `.xcstrings` or `.strings` file that has your custom localized strings.
    * @returns
    */
   registerLocalizationFileForiOS: (fileName: string) => void;
 
   /**
-   * This API is used to reregister the push notification.
+   * Registers the device for push notifications again.
    *
-   * @platform iOS only. There is no equivalent public API on the native Android SDK to
-   * re-register an already-issued push token — this is a no-op on Android.
+   * @platform iOS only. The native Android SDK has no public API that registers an issued push
+   * token again, so this method has no effect on Android.
    */
   reRegisterPush: () => void;
 
   /**
-   * Redraws the launcher button so recent property or state changes are reflected immediately.
+   * Redraws the launcher button, so that it shows recent changes to its properties or state right away.
    * @returns
    */
   refreshLauncher: () => void;
 
   /**
-   * The themeColor property allows you to change the default SDK theme color to a shade of blue. Any modifications to the themeColor property will be applied across all screens in the Mobilisten UI.
+   * Changes the theme of the SDK UI on iOS. The new theme applies to all screens of the SDK UI.
    *
-   * @platform iOS only. Android has no equivalent runtime color-map API (Android theming is
-   * done via style resources — see {@link setThemeForAndroid}); calling this on Android is a no-op.
+   * @platform iOS only. Android has no matching API that sets colors at runtime. On Android, you set the theme
+   * with style resources through {@link setThemeForAndroid}. On Android, this method has no effect.
    * @see {@link https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-ui-theme-color.html}
-   * @param value - The theme configuration to apply across all screens of the Mobilisten UI on iOS.
+   * @param value - The theme configuration for all screens of the SDK UI on iOS.
    * @returns
    */
   setThemeForiOS: (value: ZSIQTheme) => void;
 
   /**
-   * This API is used to send events to the SDK for several returning callbacks.
+   * Sends an event to the SDK in reply to some of its callbacks.
    *
-   * Use `COMPLETE_CHAT_ACTION` to complete a chat action (replaces the removed `completeChatAction` and `completeChatActionWithMessage` APIs).
+   * To complete a chat action, use `COMPLETE_CHAT_ACTION`. It replaces the removed `completeChatAction` and `completeChatActionWithMessage` APIs.
    *
    * @example
    * ```ts
@@ -689,7 +701,7 @@ export interface ZSIQWrapperTypes {
    * ```
    *
    * @param eventName - The event type to send.
-   * @param rest - Additional arguments depending on the event type.
+   * @param rest - More arguments, which depend on the event type.
    */
   sendEvent: (
     eventName:
@@ -700,16 +712,16 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This API allows users to navigate back to your app instantly by dismissing all Mobilisten UI elements (the launcher will not be affected).
+   * Closes all the UI of the SDK, so that the visitor returns to your app right away. The launcher stays as it is.
    */
   dismissUI: () => void;
 
   /**
-   * Configures the scheme, host, and path matching criteria for incoming URIs that the SDK
-   * should respond to (deep-linking support).
+   * Sets the scheme, host, and path rules for the incoming URIs that the SDK responds to.
+   * This adds support for deep links.
    *
-   * Note: Android only. This API has no effect on iOS.
-   * @param scheme - The URI scheme configuration (see {@link SalesIQUriScheme}).
+   * Note: This works only on Android. This API has no effect on iOS.
+   * @param scheme - The URI scheme configuration. For details, see {@link SalesIQUriScheme}.
    */
   setUriScheme: (scheme: SalesIQUriScheme) => void;
 
@@ -718,14 +730,15 @@ export interface ZSIQWrapperTypes {
   // isBrandOnline: (callback: (isOnline: boolean) => void) => void;
 
   /**
-   * Sets the source from which the SDK theme configuration should be applied.
-   * @param source - Either "portal" (SalesIQ portal configuration) or "sdk" (SDK configuration).
+   * Sets where the SDK takes its theme configuration from.
+   * @param source - `portal` to use the configuration of the SalesIQ portal, or `sdk` to use the configuration of the SDK.
    */
   setThemeSource: (source: 'portal' | 'sdk') => void;
 
   /**
-   * This listener provides an interface for various event callbacks to help developers track different actions performed by the app user. The {@link addListener ZohoSalesIQ.addListener} would invoke callback methods for various actions performed by the visitors.
-   * @param callback - Invoked with the event data whenever a SalesIQ event is triggered.
+   * Adds a listener for the events of the SDK, so that you can follow the actions of the visitor in your app.
+   * {@link addListener ZohoSalesIQ.addListener} calls the callback for each action that the visitor takes.
+   * @param callback - Called with the event data each time a SalesIQ event is triggered.
    * @returns
    */
   addListener: (
@@ -733,8 +746,8 @@ export interface ZSIQWrapperTypes {
   ) => EmitterSubscription;
 
   /**
-   * Updates a specific SDK configuration flag at runtime.
-   * @param configuration - The configuration option to update (see {@link Configuration}).
+   * Updates one configuration flag of the SDK at runtime.
+   * @param configuration - The configuration option to update. For the options, see {@link Configuration}.
    * @param value - The value to set for the given configuration option.
    * @returns
    */
@@ -744,33 +757,42 @@ export interface ZSIQWrapperTypes {
   ) => void;
 
   /**
-   * This API is used to refresh the provider data (secret fields or display fields) for a specific conversation.
+   * Sets how long the SDK waits for a data provider to answer. It works like the native Android
+   * `ZohoSalesIQ.setTimeout(SalesIQTimeoutType, millis)`.
    *
-   * @param data - {@link SalesIQData} describing the data type and conversation to refresh.
-   * @returns A promise that resolves once the data is refreshed and rejects with a {@link CallbackError} on failure.
+   * @param type - The timeout to set: {@link SalesIQTimeoutType.SECRET_FIELDS} or {@link SalesIQTimeoutType.DISPLAY_FIELDS}.
+   * @param millis - The timeout, in milliseconds.
+   */
+  setTimeout: (type: SalesIQTimeoutType, millis: number) => void;
+
+  /**
+   * Refreshes the provider data of a conversation, which can be its secret fields or its display fields.
+   *
+   * @param data - The {@link SalesIQData} that names the data type and the conversation to refresh.
+   * @returns A promise that resolves when the data is refreshed. If the refresh fails, it rejects with a {@link CallbackError}.
    */
   refreshData: (data: SalesIQData) => Promise<void>;
 
   /**
-   * Retrieves the communication mode currently configured for the SDK.
-   * @returns A promise resolving to the current {@link CommunicationMode}, or `null` if none is set.
+   * Returns the communication mode that is set for the SDK.
+   * @returns A promise that resolves to the current {@link CommunicationMode}, or to `null` if no mode is set.
    */
   getCommunicationMode: () => Promise<CommunicationMode | null>;
 
   /**
-   * Sets a custom session ID for the current visitor session.
-   * @param id - The session identifier string.
+   * Sets a custom session ID for the current session of the visitor.
+   * @param id - The ID of the session.
    */
   setSessionId: (id: string) => void;
 
-  /** The {@link ListenerEvent} enum of event types used with {@link sendEvent} and the SDK event listeners. */
+  /** The {@link ListenerEvent} enum, which lists the event types for {@link sendEvent} and the event listeners of the SDK. */
   Event: typeof ListenerEvent;
 }
 
 // Sample export for using ZSIQKnowledgeBaseTypes in this file
-/** Internal re-export alias that surfaces {@link ZSIQKnowledgeBaseTypes} within this module. */
+/** An internal alias that makes {@link ZSIQKnowledgeBaseTypes} available in this module. */
 export type _ZSIQKnowledgeBaseTypes = ZSIQKnowledgeBaseTypes;
-/** Internal re-export alias that surfaces {@link ZSIQLauncherTypes} within this module. */
+/** An internal alias that makes {@link ZSIQLauncherTypes} available in this module. */
 export type _ZSIQLauncherTypes = ZSIQLauncherTypes;
-/** Internal re-export alias that surfaces {@link ChatTypes} within this module. */
+/** An internal alias that makes {@link ChatTypes} available in this module. */
 export type _ZSIQChatTypes = ChatTypes;

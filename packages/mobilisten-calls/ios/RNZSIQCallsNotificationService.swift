@@ -6,9 +6,16 @@
 //
 
 import Foundation
+#if SWIFT_PACKAGE
+// Under Swift Package Manager the Objective-C half of the bridge is its own module. Re-exporting it keeps
+// `import RNZohoSalesIQCalls` equal to the CocoaPods module, which holds both halves.
+@_exported import RNZohoSalesIQCallsObjC
+#endif
 import MobilistenCalls
 
-@objc
+// The explicit Objective-C name lets RNZSIQCallsNotifications.m forward to this class without importing
+// the generated Swift header.
+@objc(RNZSIQCallsNotificationService)
 public class RNZSIQCallsNotificationService: NSObject {
     @objc
     @MainActor

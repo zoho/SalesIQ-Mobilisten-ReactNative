@@ -1,89 +1,127 @@
-/** A knowledge base resource (article) and its metadata. */
-export interface Resource {
-  /** The resource's unique identifier. */
-  id?: string;
-  /** The category the resource belongs to. */
-  category?: ResourceCategory;
-  /** The resource's title. */
-  title?: string;
-  /** The identifier of the department the resource belongs to. */
+/**
+ * A Knowledge Base resource that the SDK returns. It is a {@link ResourceArticle} or a
+ * {@link ResourceFAQ}, like the native Android `Resource` sealed class. Check its `type` to find out
+ * which one it is, and to read the fields that only that type has.
+ */
+export type Resource = ResourceArticle | ResourceFAQ;
+
+/** The fields that every Knowledge Base resource has, which are an article or an FAQ. */
+interface ResourceBase {
+  /** The unique ID of the resource. */
+  id: string;
+  /** The category that the resource belongs to, if any. */
+  category?: ResourceCategoryReference;
+  /** The ID of the department that the resource belongs to. */
   departmentId?: string;
-  /** The language of the resource. */
-  language?: Language;
-  /** The user who created the resource. */
-  creator?: User;
-  /** The user who last modified the resource. */
-  modifier?: User;
-  /** The time the resource was created. */
+  /** The language that the resource is written in. */
+  language?: ResourceLanguage;
+  /** The person who created the resource. */
+  creator?: ResourceUser;
+  /** The person who last changed the resource. */
+  modifier?: ResourceUser;
+  /** When the resource was created, in milliseconds since the Unix epoch. */
   createdTime?: number;
-  /** The time the resource was last modified. */
+  /** When the resource last changed, in milliseconds since the Unix epoch. */
   modifiedTime?: number;
-  /** The public URL of the resource. */
+  /** The public web address of the resource, if it is published. */
   publicUrl?: string;
-  /** Engagement statistics for the resource. */
-  stats?: Stats;
-  /** The resource's body content. */
+  /** How visitors have used the resource, such as views and likes. */
+  stats?: ResourceStats;
+  /** The rating that the current visitor gave the resource, if any. */
+  ratedType?: ResourceAction;
+  /** The title of the resource. */
+  title?: string;
+}
+
+/** A Knowledge Base article. */
+export interface ResourceArticle extends ResourceBase {
+  /** Always `ARTICLE`. */
+  type: 'ARTICLE';
+  /** The body of the article. */
   content?: string;
-  /** The current visitor's rating on the resource, if any. */
-  ratedType?: 'liked' | 'disliked';
 }
 
-/** The category a {@link Resource} belongs to. */
-interface ResourceCategory {
-  /** The category's unique identifier. */
+/** A Knowledge Base FAQ. Its `title` is the `defaultQuestion`. */
+export interface ResourceFAQ extends ResourceBase {
+  /** Always `FAQ`. */
+  type: 'FAQ';
+  /** The main wording of the question. */
+  defaultQuestion?: string;
+  /** Other ways of asking the same question. This works only on Android. */
+  questions?: string[];
+  /** The answer to the question. */
+  answer?: string;
+}
+
+/** The category that a {@link Resource} belongs to. */
+export interface ResourceCategoryReference {
+  /** The unique ID of the category. */
   id?: string;
-  /** The category's name. */
+  /** The name of the category. */
   name?: string;
 }
 
-/** The language of a {@link Resource}. */
-interface Language {
-  /** The language code. */
+/** The language that a {@link Resource} is written in. */
+export interface ResourceLanguage {
+  /** The language code, such as "en". */
   code?: string;
-  /** The language's unique identifier. */
+  /** The unique ID of the language. */
   id?: string;
 }
 
-/** A user (operator) referenced by a {@link Resource}, such as its creator or modifier. */
-interface User {
-  /** The user's display name. */
-  displayName?: String;
-  /** The user's email address. */
-  email?: String;
-  /** The user's unique identifier. */
-  id: String;
-  /** The URL of the user's image. */
-  imageUrl?: String;
-  /** The user's name. */
-  name?: String;
-}
-
-/** Engagement statistics for a {@link Resource}. */
-interface Stats {
-  /** The number of dislikes. */
-  disliked?: number;
-  /** The number of likes. */
-  liked?: number;
-  /** The number of times the resource was used. */
-  used?: number;
-  /** The number of times the resource was viewed. */
-  viewed?: number;
-}
-
-/** A knowledge base resource (article) category. */
-export interface Category {
-  /** The number of resources in the category. */
-  count?: number;
-  /** The number of child categories. */
-  childrenCount?: number;
-  /** The display order of the category. */
-  order?: number;
-  /** The category's unique identifier. */
-  id?: string;
-  /** The time a resource in the category was last modified. */
-  resourceModifiedTime?: number;
-  /** The identifier of the department the category belongs to. */
-  departmentId?: string;
-  /** The category's name. */
+/** A person linked to a {@link Resource}, such as the one who created it or last changed it. */
+export interface ResourceUser {
+  /** The person's display name. */
+  displayName?: string;
+  /** The person's email address. */
+  email?: string;
+  /** The person's unique ID. */
+  id: string;
+  /** The web address of the person's profile picture. */
+  imageUrl?: string;
+  /** The person's name. */
   name?: string;
+}
+
+/** How visitors have used a {@link Resource}. */
+export interface ResourceStats {
+  /** The number of dislikes, or `-1` if it is not available. */
+  disliked: number;
+  /** The number of likes, or `-1` if it is not available. */
+  liked: number;
+  /** The number of times the resource was used, or `-1` if it is not available. */
+  used: number;
+  /** The number of views, or `-1` if it is not available. */
+  viewed: number;
+}
+
+/** The rating that a visitor gave a {@link Resource}: `liked` or `disliked`. */
+export type ResourceAction = 'liked' | 'disliked';
+
+/** A category of Knowledge Base resources, which are articles or FAQs. */
+export interface ResourceCategory {
+  /** The unique ID of the category. */
+  id: string;
+  /** The number of resources in the category, or `-1` if it is not available. */
+  count: number;
+  /** When a resource in the category last changed, in milliseconds since the Unix epoch. */
+  resourceModifiedTime?: number;
+  /** The number of child categories, or `-1` if it is not available. */
+  childrenCount: number;
+  /** The ID of the department that the category belongs to. */
+  departmentId?: string;
+  /** The display order of the category, or `-1` if it is not available. */
+  order: number;
+  /** The ID of the parent category, if the category has one. */
+  parentCategoryId?: string;
+  /** The name of the category. */
+  name?: string;
+}
+
+/** A department that has Knowledge Base resources. */
+export interface ResourceDepartment {
+  /** The unique ID of the department. */
+  id: string;
+  /** The name of the department. */
+  name: string;
 }
