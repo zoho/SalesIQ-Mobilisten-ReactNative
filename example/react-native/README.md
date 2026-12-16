@@ -13,7 +13,7 @@ The SDK is initialized automatically at launch and push registration is automati
 reports status and lets you exercise each API. Nothing here uses deprecated APIs.
 
 > Building with **Expo**? [`../example/expo`](../example/expo/README.md) is this same app as an Expo development
-> build. Its screens, components and state are copied from this folder by `node tools/sync-example-expo.mjs`,
+> build. Its screens, components and state are copies of the files in this folder,
 > so edit them here, and mirror any native change in `example/expo/app.json` or its config plugins.
 
 ## Features

@@ -9,10 +9,8 @@
     "prebuild:clean": "node scripts/prebuild.mjs --clean",
     "android": "node scripts/run.mjs android",
     "ios": "node scripts/run.mjs ios --device",
-    "sync": "node ../../tools/sync-example-expo.mjs",
-    "sync:check": "node ../../tools/sync-example-expo.mjs --check",
     "typecheck": "tsc --noEmit",
-    "check": "yarn sync:check && yarn typecheck"
+    "check": "yarn typecheck"
   },
   "dependencies": {
     "@react-native-zohosalesiq/mobilisten": "^13.0.0",

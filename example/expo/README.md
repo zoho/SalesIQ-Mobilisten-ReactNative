@@ -90,7 +90,7 @@ Two tokens, one of which SalesIQ can use:
 - Android builds pull the SDK from Zoho's Maven. No credentials are needed.
 - SalesIQ console, for the demo brand (already done) or your own brand: push notifications enabled for the
   brand, the FCM **service account** JSON uploaded under **Installation → Android**, and the APNs **.p8 key**
-  under **Installation → iOS**. See the [Push notifications](../../docs-site/docs/push-notification.md) guide.
+  under **Installation → iOS**. See the [Push notifications](https://www.zoho.com/salesiq/help/developer-section/react-native-sdk-installation.html) guide.
 
 Do **not** run it in Expo Go. The SDK is a native module, so it needs a development build. No Expo account,
 EAS project or Expo console is involved.
@@ -147,11 +147,3 @@ yarn start
 | `expo` complains about the Node version | `nvm use 20`. |
 | `circular dependency between modules 'Mobilisten' and 'RNZohoSalesIQ'` | The app's `name` in `app.json` became `Mobilisten`, so its Swift module collides with the SDK framework. Keep a different name (the sample uses `Mobilisten Demo`; the iOS display name is set separately in `infoPlist`). |
 | The Notifications screen still shows the previous mode after editing `config/push.ts` | Run `yarn prebuild` (or `yarn android` / `yarn ios`, which detect the stale project). |
-| Screens differ from the bare sample | Run `yarn example-expo:sync` from the repo root; never edit the copied files here. |
-
-## Keeping the two samples in sync
-
-Every case the bare sample covers is covered here, now and for future changes: shared files are synced,
-native configuration is mirrored in `app.json` and the plugins, and a new dependency or seam export is added
-to both. The rule and the file lists are in the repo's [CLAUDE.md](../CLAUDE.md#sample-apps-example-and-example/expo-are-one-app),
-and the pre-commit hook warns when the copies drift.

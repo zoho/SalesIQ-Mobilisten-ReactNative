@@ -28,8 +28,7 @@ where to enter your App key and Access key.
   Android push, use `example/react-native` or `example/expo`.
 - **Same screens.** `App.tsx`, `components/`, `constants/`, `navigation/`, `screens/`, `state/`,
   `store/`, `theme/`, `assets/`, `scripts/listeners.ts` and `scripts/permissions.ts` are copies of the
-  files in `example/react-native`. Edit them there and run `node tools/sync-example-expo.mjs` at the
-  repository root. Do not edit the copies here; the next sync overwrites them.
+  files in `example/react-native`. Make changes there first, then copy them here.
 - **Files this app owns.** `config/push.ts` and `scripts/push.ts` (same exports, no Firebase),
   `types/react-native-compat.d.ts`, `metro.config.js`, `react-native.config.js`, `package.json`, and
   the `ios/` and `android/` projects.

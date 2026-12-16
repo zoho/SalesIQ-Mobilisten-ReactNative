@@ -11,12 +11,12 @@
     "start": "react-native start --port 8088",
     "test": "jest",
     "typecheck": "tsc --noEmit",
-    "check": "node ../../tools/sync-example-expo.mjs --check && yarn typecheck"
+    "check": "yarn typecheck"
   },
   "dependencies": {
-    "@react-native-zohosalesiq/mobilisten": "workspace:*",
-    "@react-native-zohosalesiq/mobilisten-calls": "workspace:*",
-    "@react-native-zohosalesiq/mobilisten-core": "workspace:*",
+    "@react-native-zohosalesiq/mobilisten": "^13.0.0",
+    "@react-native-zohosalesiq/mobilisten-calls": "^1.0.0",
+    "@react-native-zohosalesiq/mobilisten-core": "^1.0.0",
     "@react-navigation/native": "^6.1.18",
     "@react-navigation/native-stack": "^6.11.0",
     "react": "19.3.0",
