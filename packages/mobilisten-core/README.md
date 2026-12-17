@@ -3,4 +3,14 @@
 # Zoho SalesIQ Mobilisten Core React Native Package
 
 This package contains the core functionalities for the Mobilisten SDK, enabling seamless integration
-of chat and call features into your Flutter application.
+of chat and call features into your React Native application.
+
+Install it along with `@react-native-zohosalesiq/mobilisten`, which requires it:
+
+```bash
+npm install @react-native-zohosalesiq/mobilisten-core @react-native-zohosalesiq/mobilisten
+```
+
+**Requirements:** iOS 15.0, Android 6.0 (API level 23), and React Native 0.75, or later. See the
+[Mobilisten README](https://github.com/zoho/salesiq-mobilisten-ReactNative/tree/main/packages/mobilisten/README.md)
+for the setup steps.
