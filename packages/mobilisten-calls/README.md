@@ -4,138 +4,146 @@
 
 ## Requirements
 
-**Android**:
-Ensure that your project meets the following requirements:
+The calls package needs the same minimum versions as the core SDK.
 
-- Minimum Android Version: Android 6.0 (Marshmallow) (API Level 23)
-- Compile SDK Version: 35 (Android 15)
-- Permissions: The SDK adds the permissions that every call needs to your app's manifest. Two more are
-  optional. Google Play restricts both, so add them only if your app needs them:
-  - android.permission.USE_FULL_SCREEN_INTENT (Shows an incoming call over the lock screen.)
-  - android.permission.SYSTEM_ALERT_WINDOW (Lets the floating call view stay on the screen over other apps.)
+| | Minimum | Notes |
+| --- | --- | --- |
+| **iOS** | iOS 15.0 | Build with Xcode 26.1 or later (Xcode 27 is supported). React Native 0.76 and later need iOS 15.1, so an app on those versions targets 15.1. |
+| **Android** | Android 6.0 (API level 23) | Compile with SDK 35 (Android 15). The native calls library is built with Kotlin 2.0, so use an Android Gradle Plugin 8 and Kotlin 2.0 toolchain. |
+| **React Native** | 0.75 | The Swift Package Manager mode needs React Native 0.88 or later. |
+| **Packages** | | Install `@react-native-zohosalesiq/mobilisten` and `@react-native-zohosalesiq/mobilisten-core` along with this package. |
 
-**iOS**: iOS 15 or above is required.
+**Android permissions:** The SDK adds the permissions that every call needs to your app's manifest. Two more
+are optional. Google Play restricts both, so add them only if your app needs them:
+
+- `android.permission.USE_FULL_SCREEN_INTENT` (Shows an incoming call over the lock screen.)
+- `android.permission.SYSTEM_ALERT_WINDOW` (Lets the floating call view stay on the screen over other apps.)
 
 ## Installation
-Follow the below steps given below to complete installation of **Mobilisten** in your React-Native app.
 
-1. Install the **@react-native-zohosalesiq/mobilisten** package using NPM.
-   // Mobilisten package is mandatory for calls to work
-```ruby
-npm install @react-native-zohosalesiq/mobilisten-core @react-native-zohosalesiq/mobilisten @react-native-zohosalesiq/mobilisten-calls --save
+Follow the steps below to install **Mobilisten Calls** in your React Native app. First, complete the setup
+of the base SDK, which its
+[README](https://github.com/zoho/salesiq-mobilisten-ReactNative/tree/main/packages/mobilisten/README.md)
+describes. It includes the Zoho Maven repository on Android.
+
+1. Install the packages. The Mobilisten package is mandatory for calls to work.
+
+```bash
+npm install @react-native-zohosalesiq/mobilisten-core @react-native-zohosalesiq/mobilisten @react-native-zohosalesiq/mobilisten-calls
 ```
 
-2. Link the module with the react native app
-```ruby
-react-native link @react-native-zohosalesiq/mobilisten-core @react-native-zohosalesiq/mobilisten-core @react-native-zohosalesiq/mobilisten-calls
-```
+2. React Native autolinking adds the native modules, so there is no `react-native link` step.
 
 #### Installation steps for iOS
 
-1. Navigate to the `ios` folder in the project directory.
+> [!WARNING]
+> **CocoaPods is deprecated.** The CocoaPods registry
+> [became read-only on December 2, 2026](https://blog.cocoapods.org/CocoaPods-Specs-Repo/) and accepts no new
+> versions. The `Mobilisten` and `MobilistenCalls` pods are deprecated, and iOS SDK 11.1.0 is their last release.
+>
+> - **Swift Package Manager is supported from version 1.0.0 of this package.** Use it with the Swift
+>   Package Manager mode of React Native 0.88 or later.
+> - **Apps that still use CocoaPods keep working** on React Native 0.75 or later. You run `pod install` as
+>   usual. The SalesIQ pods use the `spm_dependency` helper of React Native to add the Swift package of the
+>   iOS SDK to your project and keep its frameworks in sync, so no SalesIQ pod is downloaded from the
+>   CocoaPods registry.
+
+1. Set the deployment target of your app to iOS 15.0 or later (iOS 15.1 on React Native 0.76 and later).
 
 2. Run the `pod install` command from the `ios` directory. If your app uses the Swift Package Manager mode
    of React Native 0.88 or later, run `npx react-native spm` instead.
 
 Xcode downloads the native iOS SDK (11.2.1) from GitHub as a Swift package when it builds your app, so the
-build machine needs access to `github.com`. The SDK needs React Native 0.75 or later.
+build machine needs access to `github.com`.
 
 > **Note:** Do not add a `pod 'Mobilisten'`, `pod 'MobilistenCalls'` or `pod 'RNZohoSalesIQ'` entry to your
 > `Podfile`. Autolinking adds what the SDK needs. If your `Podfile` has such an entry from an earlier version,
 > remove it and run `pod install` again.
 
+3. Add the microphone and Bluetooth usage descriptions to `Info.plist`. If a key is missing, iOS closes
+   your app when the SDK asks for that permission.
+
+```xml
+<key>NSMicrophoneUsageDescription</key>
+<string>We need microphone access so you can talk to our support team.</string>
+<key>NSBluetoothAlwaysUsageDescription</key>
+<string>We use Bluetooth so you can talk through your headset during a call.</string>
+```
+
+4. In Xcode, open **Signing & Capabilities**, and turn on these **Background Modes**: *Audio, AirPlay, and
+   Picture in Picture*, *Voice over IP*, and *Remote notifications*.
+
 #### Installation steps for Android
 
-1. If you're using React Native v0.60 or above, the dependency will be linked automatically without
-   any steps being taken.
+1. Add the Zoho Maven repository, if the base SDK setup has not added it yet.
 
-#### Android: Auto linking with React Native v0.59 and below
+For Gradle 6.8 and above, add it to `android/settings.gradle`:
 
-```
-react-native link @react-native-zohosalesiq/mobilisten react-native link @react-native-zohosalesiq/mobilisten-calls
-```
-
-#### Android: Manual linking with React Native v0.59 and below
-
-- Add the below code to the `android/settings.gradle`
-
-```Gradle
-include ':react-native-zohosalesiq_mobilisten-core'
-project(':react-native-zohosalesiq_mobilisten-core').projectDir = new File(rootProject.projectDir, '../node_modules/@react-native-zohosalesiq/mobilisten-core/android')
-
-include ':react-native-zohosalesiq_mobilisten'
-project(':react-native-zohosalesiq_mobilisten').projectDir = new File(rootProject.projectDir, '../node_modules/@react-native-zohosalesiq/mobilisten/android')
-
-include ':react-native-zohosalesiq_mobilisten-calls'
-project(':react-native-zohosalesiq_mobilisten-calls').projectDir = new File(rootProject.projectDir, '../node_modules/@react-native-zohosalesiq/mobilisten-calls/android')
-```
-
-- Implement the dependency in the `android/app/build.gradle` file inside `dependencies`
-
-```Gradle
-implementation project(':react-native-zohosalesiq_mobilisten-calls')
-```
-
-- Add the below snippet to `android/app/src/main/java/com/module_name/MainApplication.java` if the
-  packages were not auto-generated.
-
-```java
-private final ReactNativeHost mReactNativeHost = new ReactNativeHost(this) {
-    // ...
-    @Override
-    protected List<ReactPackage> getPackages() {
-        // Add new RNZohoSalesIQCallsPackage() into the React packages list like below
-        return new ArrayList<>(Arrays.<ReactPackage>asList(new RNZohoSalesIQCallsPackage()));
-    }
-    // ...
-};
-
-@Override
-public ReactNativeHost getReactNativeHost(){
-    return mReactNativeHost;
-}
-```
-
-2. Navigate to the `android` folder within the project directory using Android Studio or any other
-   platform of choice for Android development.
-   Add the following maven repository to the `build.gradle` or `settings.gradle` file.
-
-For Gradle version 6.7 and below
-```Gradle
-// Add the following to your project's root build.gradle file.
-
-allprojects {
-   repositories {
-      google()
-      mavenCentral()
-      // ...
-      maven { url 'https://maven.zohodl.com' }
-   }
-}
-```
-
-For Gradle version 6.8 and above
-```Gradle
-// Add the following to your settings.gradle file.
-
+```gradle
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
-        // Add the Zoho Maven URL here
         maven { url 'https://maven.zohodl.com' }
     }
 }
 ```
 
-3. Click `Sync Now` from the toolbar on the IDE.
+For Gradle 6.7 and below, add it to `android/build.gradle`:
+
+```gradle
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url 'https://maven.zohodl.com' }
+    }
+}
+```
+
+2. (Optional) Register the calls callbacks in your `MainApplication`, before `super.onCreate()`. Your app
+   then captures the call events that arrive on a cold start, for example when an incoming call starts
+   your app.
+
+```kotlin
+import com.zohosalesiq.reactlibrary.RNZohoSalesIQ
+import com.zoho.salesiq.calls.reactlibrary.RNZohoSalesIQCalls
+
+class MainApplication : Application(), ReactApplication {
+    override fun onCreate() {
+        RNZohoSalesIQ.registerCallbacks(this)
+        RNZohoSalesIQCalls.registerCallbacks(this)
+        super.onCreate()
+        // ... your existing setup
+    }
+}
+```
+
+#### Expo projects
+
+Add `NSMicrophoneUsageDescription` and `NSBluetoothAlwaysUsageDescription` to `ios.infoPlist` in `app.json`,
+and add `audio`, `voip`, and `remote-notification` to `ios.infoPlist.UIBackgroundModes`. The package needs a
+development build. It cannot run in Expo Go.
+
+## Initialization
+
+Call `ZohoSalesIQCalls.initialiseForiOS()` **before** `ZohoSalesIQ.initialize()`. On Android, this call does
+nothing.
+
+```js
+import { ZohoSalesIQ } from '@react-native-zohosalesiq/mobilisten';
+import { ZohoSalesIQCalls } from '@react-native-zohosalesiq/mobilisten-calls';
+
+ZohoSalesIQCalls.initialiseForiOS();
+ZohoSalesIQ.initialize({ appKey: APP_KEY, accessKey: ACCESS_KEY });
+```
 
 ## New Architecture support: (RN >= 0.73)
 
 To take advantage of the new architecture
 
-4. **iOS**
+1. **iOS**
 - Open the `ios/Podfile`  file
   Add `ENV['RCT_NEW_ARCH_ENABLED'] = '1'` in the main scope of your `Podfile`
 ```diff
@@ -150,7 +158,7 @@ require Pod::Executable.execute_command('node', ['-p',
 
 - Navigate to the `ios` folder under the project directory and run `pod install`.
 
-5. **Android**
+2. **Android**
 - Open the `android/gradle.properties` file.
   Toggle the `newArchEnabled` flag from `false` to `true`.
 
@@ -162,7 +170,8 @@ require Pod::Executable.execute_command('node', ['-p',
 # are providing them.
 + newArchEnabled=true
 - newArchEnabled=false
-```   
+```
+
 > **Note:** While switching between old architecture and new architecture remove the node_modules folder and then run your project.
 
 ## API Documentation
